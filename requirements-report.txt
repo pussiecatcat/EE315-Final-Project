@@ -1,0 +1,5 @@
+# 仅在重新生成报告 DOCX 时需要（协议栈、演示和实验只需要 requirements.txt）
+python-docx>=1.1
+latex2mathml>=3.76
+lxml>=4.9
+Pillow>=9.0

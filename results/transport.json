@@ -1,0 +1,230 @@
+{
+ "window": [
+  {
+   "time": 4.867871999740601,
+   "goodput": 13147.428692334235,
+   "segments": 70,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "window": 1
+  },
+  {
+   "time": 2.429476261138916,
+   "goodput": 26343.126304102017,
+   "segments": 70,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "window": 2
+  },
+  {
+   "time": 1.2180681228637695,
+   "goodput": 52542.217301878976,
+   "segments": 70,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "window": 4
+  },
+  {
+   "time": 0.6239938735961914,
+   "goodput": 102565.10954371432,
+   "segments": 70,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "window": 8
+  },
+  {
+   "time": 0.4962801933288574,
+   "goodput": 128959.40813336216,
+   "segments": 70,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "window": 16
+  },
+  {
+   "time": 0.491513729095459,
+   "goodput": 130209.99457691707,
+   "segments": 70,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "window": 32
+  }
+ ],
+ "noise": [
+  {
+   "time": 0.11577105522155762,
+   "goodput": 829222.8123539115,
+   "segments": 105,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "noise": 0.2,
+   "coding": false
+  },
+  {
+   "time": 0.13055205345153809,
+   "goodput": 735338.8741268319,
+   "segments": 105,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "noise": 0.2,
+   "coding": true
+  },
+  {
+   "time": 0.10778594017028809,
+   "goodput": 890654.197090383,
+   "segments": 105,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "noise": 0.4,
+   "coding": false
+  },
+  {
+   "time": 0.12827301025390625,
+   "goodput": 748403.735204901,
+   "segments": 105,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "noise": 0.4,
+   "coding": true
+  },
+  {
+   "time": 0.10744285583496094,
+   "goodput": 893498.2159024338,
+   "segments": 105,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "noise": 0.5,
+   "coding": false
+  },
+  {
+   "time": 0.12826895713806152,
+   "goodput": 748427.3836940217,
+   "segments": 105,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "noise": 0.5,
+   "coding": true
+  },
+  {
+   "time": 0.20193099975585938,
+   "goodput": 475409.9178237461,
+   "segments": 105,
+   "retx": 5,
+   "retx_nak": 3,
+   "retx_to": 2,
+   "noise": 0.6,
+   "coding": false
+  },
+  {
+   "time": 0.14016222953796387,
+   "goodput": 684920.6117543797,
+   "segments": 105,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "noise": 0.6,
+   "coding": true
+  },
+  {
+   "time": 2.03367280960083,
+   "goodput": 47205.23357876969,
+   "segments": 105,
+   "retx": 44,
+   "retx_nak": 6,
+   "retx_to": 38,
+   "noise": 0.7,
+   "coding": false
+  },
+  {
+   "time": 0.14031600952148438,
+   "goodput": 684169.9698230161,
+   "segments": 105,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "noise": 0.7,
+   "coding": true
+  },
+  {
+   "time": 3.006093740463257,
+   "goodput": 31935.131864918436,
+   "segments": 105,
+   "retx": 110,
+   "retx_nak": 10,
+   "retx_to": 100,
+   "noise": 0.75,
+   "coding": false
+  },
+  {
+   "time": 0.13944005966186523,
+   "goodput": 688467.8637745489,
+   "segments": 105,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_to": 0,
+   "noise": 0.75,
+   "coding": true
+  },
+  {
+   "time": 11.751698017120361,
+   "goodput": 8169.032241991175,
+   "segments": 105,
+   "retx": 429,
+   "retx_nak": 8,
+   "retx_to": 421,
+   "noise": 0.8,
+   "coding": false
+  },
+  {
+   "time": 0.16482996940612793,
+   "goodput": 582418.3572070176,
+   "segments": 105,
+   "retx": 1,
+   "retx_nak": 0,
+   "retx_to": 1,
+   "noise": 0.8,
+   "coding": true
+  },
+  {
+   "time": 0.1376628875732422,
+   "goodput": 697355.7048839626,
+   "segments": 105,
+   "retx": 4,
+   "retx_nak": 4,
+   "retx_to": 0,
+   "noise": 0.9,
+   "coding": true
+  },
+  {
+   "time": 0.7033538818359375,
+   "goodput": 136488.9033517735,
+   "segments": 105,
+   "retx": 42,
+   "retx_nak": 12,
+   "retx_to": 30,
+   "noise": 1.0,
+   "coding": true
+  },
+  {
+   "time": 13.414138317108154,
+   "goodput": 7156.628158333756,
+   "segments": 105,
+   "retx": 296,
+   "retx_nak": 2,
+   "retx_to": 294,
+   "noise": 1.1,
+   "coding": true
+  }
+ ]
+}

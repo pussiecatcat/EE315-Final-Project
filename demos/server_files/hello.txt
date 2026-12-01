@@ -1,0 +1,2 @@
+Hello from the MFTP server!
+This file travelled through Cable -> Switch -> Cable.

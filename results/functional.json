@@ -1,0 +1,287 @@
+{
+ "seed": 315,
+ "level1": {
+  "bitstream": {
+   "n_bits": 61,
+   "n_rx": 61,
+   "errors": 0,
+   "start": 51,
+   "gain": 0.9000680348816612,
+   "snr_db": 6.673584979373906
+  },
+  "string": {
+   "text": "Hello, EE315! 你好，计算机网络！",
+   "bytes": 41,
+   "ok": true
+  },
+  "long": {
+   "bytes": 938,
+   "frames": 8,
+   "ok": true
+  },
+  "noise_table": [
+   {
+    "noise": 0.0,
+    "snr_db": null,
+    "ber": 0.0,
+    "ber_theory": 0.0,
+    "crc_detected": 0,
+    "phy_lost": 0,
+    "success": 1.0,
+    "success_theory": 1.0,
+    "frame_bits": 1128
+   },
+   {
+    "noise": 0.3,
+    "snr_db": 6.566926147432671,
+    "ber": 0.0,
+    "ber_theory": 7.261367256016727e-18,
+    "crc_detected": 0,
+    "phy_lost": 0,
+    "success": 1.0,
+    "success_theory": 1.0,
+    "frame_bits": 1128
+   },
+   {
+    "noise": 0.6,
+    "snr_db": 0.5425058913374471,
+    "ber": 8.865248226950355e-06,
+    "ber_theory": 9.975230491781843e-06,
+    "crc_detected": 2,
+    "phy_lost": 0,
+    "success": 0.99,
+    "success_theory": 0.9888109521703491,
+    "frame_bits": 1128
+   },
+   {
+    "noise": 0.7,
+    "snr_db": -0.794166978943789,
+    "ber": 0.00010638297872340425,
+    "ber_theory": 0.0001280431018559175,
+    "crc_detected": 22,
+    "phy_lost": 0,
+    "success": 0.89,
+    "success_theory": 0.8655052258033168,
+    "frame_bits": 1128
+   },
+   {
+    "noise": 0.8,
+    "snr_db": -1.9488645455348683,
+    "ber": 0.0006560283687943263,
+    "ber_theory": 0.0006893264705636363,
+    "crc_detected": 101,
+    "phy_lost": 0,
+    "success": 0.495,
+    "success_theory": 0.45940257736765944,
+    "frame_bits": 1128
+   },
+   {
+    "noise": 0.9,
+    "snr_db": -2.976109232900214,
+    "ber": 0.0021897163120567376,
+    "ber_theory": 0.0022301428509224354,
+    "crc_detected": 186,
+    "phy_lost": 0,
+    "success": 0.07,
+    "success_theory": 0.08058760799488149,
+    "frame_bits": 1128
+   },
+   {
+    "noise": 1.0,
+    "snr_db": -3.899932562382475,
+    "ber": 0.005159574468085106,
+    "ber_theory": 0.005244661801555491,
+    "crc_detected": 199,
+    "phy_lost": 0,
+    "success": 0.005,
+    "success_theory": 0.0026543734993305285,
+    "frame_bits": 1128
+   }
+  ]
+ },
+ "level2": [
+  {
+   "scene": "H1 -> H3（首次）",
+   "action": "学习 0x01@p0，未知目的，泛洪到 p1~p3",
+   "received": {
+    "H1": 0,
+    "H2": 0,
+    "H3": 1,
+    "H4": 0
+   },
+   "sw_stats": {
+    "rx": 1,
+    "fwd": 3
+   },
+   "table": "    0x01 -> port 0",
+   "not_mine": {
+    "H2": 1,
+    "H4": 1
+   }
+  },
+  {
+   "scene": "H3 -> H1",
+   "action": "学习 0x03@p2，查表单播到 p0",
+   "received": {
+    "H1": 1,
+    "H2": 0,
+    "H3": 0,
+    "H4": 0
+   },
+   "sw_stats": {
+    "rx": 2,
+    "fwd": 4
+   },
+   "table": "    0x01 -> port 0\n    0x03 -> port 2"
+  },
+  {
+   "scene": "H2 广播",
+   "action": "学习 0x02@p1，泛洪到 p0/p2/p3",
+   "received": {
+    "H1": 1,
+    "H2": 0,
+    "H3": 1,
+    "H4": 1
+   },
+   "sw_stats": {
+    "rx": 3,
+    "fwd": 7
+   },
+   "table": "    0x01 -> port 0\n    0x02 -> port 1\n    0x03 -> port 2"
+  },
+  {
+   "scene": "4 台主机同时互发各 5 条（每条 2 个分片）",
+   "action": "4 个端口并行处理",
+   "received": {
+    "H1": 5,
+    "H2": 5,
+    "H3": 5,
+    "H4": 5
+   },
+   "sw_stats": {
+    "rx": 43,
+    "fwd": 47
+   },
+   "table": "    0x01 -> port 0\n    0x02 -> port 1\n    0x03 -> port 2\n    0x04 -> port 3"
+  },
+  {
+   "scene": "H1 发给自己",
+   "action": "本机回环，不经过信道",
+   "received": {
+    "H1": 1,
+    "H2": 0,
+    "H3": 0,
+    "H4": 0
+   },
+   "sw_stats": {
+    "rx": 43,
+    "fwd": 47
+   },
+   "table": "    0x01 -> port 0\n    0x02 -> port 1\n    0x03 -> port 2\n    0x04 -> port 3"
+  },
+  {
+   "scene": "两级交换全部 12 种组合",
+   "action": "多跳转发",
+   "received_total": 12,
+   "roles": {
+    "SW1": [
+     "designated",
+     "designated",
+     "designated"
+    ],
+    "SW2": [
+     "designated",
+     "designated",
+     "root"
+    ]
+   }
+  },
+  {
+   "scene": "三台交换机成环 + 广播",
+   "action": "STP 阻塞冗余端口",
+   "roles": {
+    "S1": [
+     "designated",
+     "designated",
+     "designated"
+    ],
+    "S2": [
+     "designated",
+     "root",
+     "designated"
+    ],
+    "S3": [
+     "blocked",
+     "root",
+     "designated"
+    ]
+   },
+   "root": {
+    "S1": 1,
+    "S2": 1,
+    "S3": 1
+   },
+   "fwd_1s": [
+    2,
+    2,
+    0
+   ],
+   "fwd_2s": [
+    2,
+    2,
+    0
+   ],
+   "h2_received": 1
+  }
+ ],
+ "mftp": [
+  {
+   "request": "LIST /",
+   "code": 200,
+   "reason": "OK",
+   "body_len": 46
+  },
+  {
+   "request": "GET /photo.bin",
+   "code": 200,
+   "reason": "OK",
+   "body_len": 5000
+  },
+  {
+   "request": "PUT /report.txt（1980 B）",
+   "code": 201,
+   "reason": "Created",
+   "body_len": 0
+  },
+  {
+   "request": "HEAD /report.txt",
+   "code": 200,
+   "reason": "OK",
+   "body_len": 0
+  },
+  {
+   "request": "DELETE /report.txt",
+   "code": 204,
+   "reason": "No Content",
+   "body_len": 0
+  },
+  {
+   "request": "GET /nofile.txt",
+   "code": 404,
+   "reason": "Not Found",
+   "body_len": 21
+  },
+  {
+   "request": "GET /../etc/passwd",
+   "code": 400,
+   "reason": "Bad Request",
+   "body_len": 17
+  },
+  {
+   "request": "FOO /",
+   "code": 405,
+   "reason": "Method Not Allowed",
+   "body_len": 0
+  }
+ ]
+}
