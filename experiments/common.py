@@ -23,10 +23,11 @@ plt.rcParams.update({
 })
 COLORS = ["#2a6fdb", "#e4572e", "#17a398", "#f2a541", "#8e5cc4", "#5b6770", "#c2185b"]
 
-# 统一随机种子：Cable 使用 numpy 全局随机数。单线程实验可完全复现；
-# 多线程网络实验中各线程抽取随机数的次序取决于调度，结果会有统计范围内的小幅差异。
+from netsim.utils import seed_simulation
+
+# 每个实验在独立进程中启动。多线程链路共用课程 Cable 的随机流，调度会影响结果。
 SEED = int(os.environ.get("EE315_SEED", "2024"))
-np.random.seed(SEED)
+seed_simulation(SEED)
 
 ATT = math.exp(-0.1 * 100 / 100)   # Cable 默认 length=100, attenuation=0.1 时的幅度衰减
 

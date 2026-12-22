@@ -15,13 +15,15 @@
                    因为本系统的通带收发机只做同相相干检测，不估计任意载波相位。
 - DiversityCable ：N_r 根相互独立的 FadingCable，transmit 返回 (N_r, N) 的多支路信号；
                    PhyLayer.receive_frame 在前导码上估计各支路增益并做最大比合并（MRC）。
-                   用法：build_p2p(cable_cls=functools.partial(DiversityCable, n_rx=2), noise_level=...)
+- EigenBeamformingCable：两发两收、单流 SVD 预编码与合并，假设每次突发时收发双方已知 H。
+  上述线路均可通过 build_star(..., cable_cls=...) 接入交换机。
 """
 from __future__ import annotations
 
 import numpy as np
 
 from cable import Cable
+from .utils import device_rng
 
 
 class FadingCable(Cable):
@@ -30,7 +32,7 @@ class FadingCable(Cable):
     def __init__(self, length: float = 100.0, attenuation: float = 0.1, noise_level: float = 0.01,
                  debug_mode: bool = False, rng=None):
         super().__init__(length, attenuation, noise_level, debug_mode)
-        self.rng = rng or np.random.default_rng()
+        self.rng = rng if rng is not None else device_rng()
         self.last_h = 1.0
 
     def transmit(self, signal: np.ndarray) -> np.ndarray:
@@ -44,7 +46,7 @@ class DiversityCable:
 
     def __init__(self, n_rx: int = 2, length: float = 100.0, attenuation: float = 0.1,
                  noise_level: float = 0.01, rng=None):
-        rng = rng or np.random.default_rng()
+        rng = rng if rng is not None else device_rng()
         self.branches = [FadingCable(length, attenuation, noise_level, rng=np.random.default_rng(rng.integers(1 << 31)))
                          for _ in range(n_rx)]
 
@@ -70,7 +72,7 @@ class WirelessChannel:
     def __init__(self, n_tx: int = 1, n_rx: int = 1, snr_db: float = 10.0, rng=None):
         self.nt, self.nr = n_tx, n_rx
         self.snr_db = snr_db
-        self.rng = rng or np.random.default_rng()
+        self.rng = rng if rng is not None else device_rng()
         self.H = None
 
     def draw(self):
@@ -84,6 +86,45 @@ class WirelessChannel:
         N = np.sqrt(n0 / 2) * (self.rng.standard_normal((self.nr, X.shape[1])) +
                                1j * self.rng.standard_normal((self.nr, X.shape[1])))
         return self.H @ X + N
+
+
+class EigenBeamformingCable:
+    """2×2 复瑞利块衰落下的单流 SVD 波束成形，接口与实数采样的 Cable 一致。
+
+    已知瞬时信道矩阵 H，单位范数的 v1 保持两发射天线的总功率不变。
+    两个接收天线的 I、Q 分量分别经过课程 Cable（每个实维度噪声标准差为 σ）。
+    在接收端取 Re(u1ᴴ y)，有效实噪声标准差仍为 σ，可交给原有 PHY 同步和译码。
+    """
+    def __init__(self, length=100.0, attenuation=0.1, noise_level=0.01, rng=None):
+        self.channel = WirelessChannel(n_tx=2, n_rx=2, rng=rng)
+        self.paths = [(Cable(length, attenuation, noise_level), Cable(length, attenuation, noise_level))
+                      for _ in range(2)]
+        self.last_gain = None
+
+    @property
+    def noise_level(self):
+        return self.paths[0][0].noise_level
+
+    @noise_level.setter
+    def noise_level(self, value):
+        for pair in self.paths:
+            for path in pair:
+                path.noise_level = value
+
+    def get_propagation_delay(self, signal_speed=2e8):
+        return self.paths[0][0].get_propagation_delay(signal_speed)
+
+    def transmit(self, signal):
+        H = self.channel.draw()
+        U, singular, Vh = np.linalg.svd(H)
+        self.last_gain = float(singular[0])
+        # 单流 X = v1 · signal，共用的实波形可从 H @ X 中提出，避免构造大矩阵。
+        fields = H @ Vh[0].conj()
+        combined = np.zeros_like(signal, dtype=float)
+        for h, u, (i_path, q_path) in zip(fields, U[:, 0], self.paths):
+            combined += u.real * i_path.transmit(h.real * signal)
+            combined += u.imag * q_path.transmit(h.imag * signal)
+        return combined
 
 
 def _bpsk(bits):

@@ -1,7 +1,7 @@
 """
 网络设备与拓扑：Wire（基于 Cable 的单向线路）、NIC、Host、Switch、Network
 
-- 每条物理链路 = 两根 Cable（全双工：A->B 一根，B->A 一根），所有比特都真正经过 Cable.transmit()
+- 主机间的全双工有线链路使用两根单向 Cable。本机回环在主机内交付。
 - Host：收发线程 + MAC 地址过滤 + 分片/重组 + 按协议号分发给上层
 - Switch：星型拓扑中心节点，自学习 MAC 转发表 + 泛洪 + 过滤，存储转发（解调->校验->重新调制）
           每个端口独立的接收线程和发送队列，可同时处理多台主机的并发流量；
@@ -25,7 +25,7 @@ import numpy as np
 from cable import Cable
 from .mac import BROADCAST, DEFAULT_MTU, PROTO_RAW, PROTO_STP, PROTO_TP, Frame, Reassembler, fragment
 from .phy import MCS_TABLE, PhyConfig, PhyLayer
-from .utils import Log
+from .utils import Log, device_rng
 
 CTRL_ADDR = 0x00          # 保留地址：交换机之间的控制帧（BPDU）使用，主机不可用
 
@@ -45,12 +45,36 @@ class Wire:
                  time_scale: float = 0.0, latency: float = 0.0, drop_prob: float = 0.0):
         self.name, self.cable, self.sink = name, cable, sink
         self.fs, self.time_scale, self.latency, self.drop_prob = fs, time_scale, latency, drop_prob
-        self.rng = np.random.default_rng()
+        self.rng = device_rng()
         self.stats = collections.Counter()
         self._lock = threading.Lock()
-        self._delay_q: "queue.Queue" = queue.Queue()
-        if latency > 0:
-            threading.Thread(target=self._deliver_loop, daemon=True).start()
+        self._stopped = threading.Event()
+        self._worker = None
+        self.start()
+
+    def start(self):
+        self._stopped.clear()
+        if self.latency > 0 and self._worker is None:
+            self._delay_q = queue.Queue()
+            self._worker = threading.Thread(target=self._deliver_loop, daemon=True)
+            self._worker.start()
+
+    def stop(self):
+        self._stopped.set()
+        if self._worker is not None:
+            self._delay_q.put(None)
+            self._worker.join()
+            self._worker = None
+
+    def _wait_until(self, deadline):
+        """长等待可被 stop 唤醒，最后几十毫秒采用更细粒度的 sleep。"""
+        # Windows 上 Event.wait(0.005) 可能实际等待约 16 ms，足以改变各档 MCS 的相对耗时。
+        remaining = deadline - time.perf_counter()
+        if remaining > .05 and self._stopped.wait(remaining - .04):
+            return
+        remaining = deadline - time.perf_counter()
+        if remaining > 0 and not self._stopped.is_set():
+            time.sleep(remaining)
 
     def send(self, signal: np.ndarray):
         with self._lock:
@@ -58,21 +82,26 @@ class Wire:
             self.stats["bursts"] += 1
             self.stats["samples"] += signal.size
             if self.time_scale > 0:
-                time.sleep(signal.size / self.fs * self.time_scale)
+                self._wait_until(time.perf_counter() + signal.size / self.fs * self.time_scale)
+        if self._stopped.is_set():
+            return
         if self.drop_prob and self.rng.random() < self.drop_prob:
             self.stats["dropped"] += 1
             return
         if self.latency > 0:
-            self._delay_q.put((time.time() + self.latency + self.cable.get_propagation_delay(), rx))
+            self._delay_q.put((time.perf_counter() + self.latency + self.cable.get_propagation_delay(), rx))
         else:
             self.sink.put(rx)
 
     def _deliver_loop(self):
-        while True:
-            t, rx = self._delay_q.get()
-            dt = t - time.time()
-            if dt > 0:
-                time.sleep(dt)
+        while not self._stopped.is_set():
+            item = self._delay_q.get()
+            if item is None:
+                return
+            t, rx = item
+            self._wait_until(t)
+            if self._stopped.is_set():
+                return
             self.sink.put(rx)
 
 
@@ -145,6 +174,7 @@ class Host:
         self.stats = collections.Counter()
         self._msg_ids = itertools.count()
         self._running = False
+        self._worker = None
         self.transport = None   # 由 transport.TransportLayer 挂载
 
     # ---- 发送 ----
@@ -182,8 +212,10 @@ class Host:
 
     # ---- 接收 ----
     def start(self):
-        self._running = True
-        threading.Thread(target=self._rx_loop, name=f"{self.name}-rx", daemon=True).start()
+        if not self._running:
+            self._running = True
+            self._worker = threading.Thread(target=self._rx_loop, name=f"{self.name}-rx", daemon=True)
+            self._worker.start()
         return self
 
     def stop(self):
@@ -195,30 +227,33 @@ class Host:
                 sig = self.nic.rx_queue.get(timeout=0.1)
             except queue.Empty:
                 continue
-            res = self.nic.receive(sig)
-            if res.data is None:
-                self.stats["phy_drop"] += 1
-                Log.log("ERR", self.name, f"PHY 丢弃突发: {res.status}")
-                continue
-            f = Frame.from_bytes(res.data)
-            if f is None:
-                self.stats["crc_drop"] += 1
-                Log.log("ERR", self.name, f"CRC-32 校验失败，丢弃帧 (SNR≈{res.snr_db:.1f}dB)")
-                continue
-            if f.dst not in (self.addr, BROADCAST) or f.proto == PROTO_STP:
-                self.stats["not_mine"] += 1
-                continue
-            self.stats["rx_frames"] += 1
-            self.stats["fec_corrected"] += res.corrected_bits
-            if f.proto == PROTO_RAW:
-                Log.log("PHY", self.name, f"  RX {f.describe()} SNR≈{res.snr_db:.1f}dB gain={res.gain:.3f}"
-                        + (f" FEC纠正{res.corrected_bits}bit" if res.corrected_bits else ""))
-            msg = self.reasm.add(f)
-            self.stats["msg_crc_drop"] = self.reasm.crc_fail
-            if msg is not None:
-                h = self.handlers.get(f.proto)
-                if h:
-                    h(f.src, msg)
+            try:
+                res = self.nic.receive(sig)
+                if res.data is None:
+                    self.stats["phy_drop"] += 1
+                    Log.log("ERR", self.name, f"PHY 丢弃突发: {res.status}")
+                    continue
+                f = Frame.from_bytes(res.data)
+                if f is None:
+                    self.stats["crc_drop"] += 1
+                    Log.log("ERR", self.name, f"CRC-32 校验失败，丢弃帧 (SNR≈{res.snr_db:.1f}dB)")
+                    continue
+                if f.dst not in (self.addr, BROADCAST) or f.proto == PROTO_STP:
+                    self.stats["not_mine"] += 1
+                    continue
+                self.stats["rx_frames"] += 1
+                self.stats["fec_corrected"] += res.corrected_bits
+                if f.proto == PROTO_RAW:
+                    Log.log("PHY", self.name, f"  RX {f.describe()} SNR≈{res.snr_db:.1f}dB gain={res.gain:.3f}"
+                            + (f" FEC翻转{res.corrected_bits}bit" if res.corrected_bits else ""))
+                msg = self.reasm.add(f)
+                self.stats["msg_crc_drop"] = self.reasm.crc_fail
+                if msg is not None:
+                    h = self.handlers.get(f.proto)
+                    if h:
+                        h(f.src, msg)
+            finally:
+                self.nic.rx_queue.task_done()
 
     def _on_raw(self, src: int, msg: bytes):
         Log.log("MAC", self.name, f"收到来自 0x{src:02X} 的完整消息 {len(msg)}B")
@@ -258,6 +293,8 @@ class Switch:
         self._table_lock = threading.Lock()
         self._busy = threading.Lock()
         self._running = False
+        self._workers = []
+        self._stopped = threading.Event()
         self._next_free = 0
         # ---- STP 状态 ----
         self.bridge_id, self.stp = bridge_id, stp
@@ -274,18 +311,25 @@ class Switch:
         return p
 
     def start(self):
+        if self._running:
+            return self
         self._running = True
+        self._stopped.clear()
         self._start_t = time.time()
+        self._workers = []
         for i in range(len(self.ports)):
-            threading.Thread(target=self._rx_loop, args=(i,), name=f"{self.name}-rx{i}", daemon=True).start()
+            self._workers.append(threading.Thread(target=self._rx_loop, args=(i,), name=f"{self.name}-rx{i}", daemon=True))
             if self.concurrent:
-                threading.Thread(target=self._tx_loop, args=(i,), name=f"{self.name}-tx{i}", daemon=True).start()
+                self._workers.append(threading.Thread(target=self._tx_loop, args=(i,), name=f"{self.name}-tx{i}", daemon=True))
         if self.stp:
-            threading.Thread(target=self._hello_loop, name=f"{self.name}-stp", daemon=True).start()
+            self._workers.append(threading.Thread(target=self._hello_loop, name=f"{self.name}-stp", daemon=True))
+        for worker in self._workers:
+            worker.start()
         return self
 
     def stop(self):
         self._running = False
+        self._stopped.set()
 
     # ---- 生成树 ----
     def forwarding(self, port: int) -> bool:
@@ -308,7 +352,7 @@ class Switch:
                     self.stats["bpdu_tx"] += 1
                 except queue.Full:
                     pass
-            time.sleep(self.hello)
+            self._stopped.wait(self.hello)
 
     def _on_bpdu(self, port: int, payload: bytes):
         if len(payload) != struct.calcsize(self.BPDU_FMT):
@@ -376,18 +420,21 @@ class Switch:
                 sig = self.ports[i].rx_queue.get(timeout=0.1)
             except queue.Empty:
                 continue
-            if self.concurrent:
-                self._process(i, sig)
-            else:
-                # 非并发设备：正在处理别的帧时，新到达的帧直接被丢弃
-                if not self._busy.acquire(blocking=False):
-                    self.stats["busy_drop"] += 1
-                    Log.log("ERR", self.name, f"端口 {i} 到达帧时设备忙，丢弃")
-                    continue
-                try:
+            try:
+                if self.concurrent:
                     self._process(i, sig)
-                finally:
-                    self._busy.release()
+                else:
+                    # 非并发设备：正在处理别的帧时，新到达的帧直接被丢弃
+                    if not self._busy.acquire(blocking=False):
+                        self.stats["busy_drop"] += 1
+                        Log.log("ERR", self.name, f"端口 {i} 到达帧时设备忙，丢弃")
+                        continue
+                    try:
+                        self._process(i, sig)
+                    finally:
+                        self._busy.release()
+            finally:
+                self.ports[i].rx_queue.task_done()
 
     def _process(self, i: int, sig):
         res = self.ports[i].receive(sig)
@@ -438,7 +485,10 @@ class Switch:
                 raw, mod, cod = self.out_q[j].get(timeout=0.1)
             except queue.Empty:
                 continue
-            self.ports[j].send_frame(raw, mod, cod)   # 重新调制（再生）后发出
+            try:
+                self.ports[j].send_frame(raw, mod, cod)   # 重新调制（再生）后发出
+            finally:
+                self.out_q[j].task_done()
 
 
 # ---------------------------------------------------------------------------
@@ -452,11 +502,17 @@ class Network:
         self.stp_converge = stp_converge
 
     def add_host(self, name, addr, phy_cfg=None, mtu=DEFAULT_MTU) -> Host:
+        if name in self.hosts or name in self.switches:
+            raise ValueError(f"设备名重复：{name}")
+        if any(h.addr == addr for h in self.hosts.values()):
+            raise ValueError(f"主机地址重复：{addr!r}")
         h = Host(name, addr, phy_cfg, mtu)
         self.hosts[name] = h
         return h
 
     def add_switch(self, name, n_ports, phy_cfg=None, **kw) -> Switch:
+        if name in self.hosts or name in self.switches:
+            raise ValueError(f"设备名重复：{name}")
         kw.setdefault("bridge_id", len(self.switches) + 1)
         s = Switch(name, n_ports, phy_cfg, **kw)
         self.switches[name] = s
@@ -471,6 +527,8 @@ class Network:
     def start(self):
         # 多台交换机才可能成环，此时启用生成树并等待收敛后再让主机开始收发
         multi = len(self.switches) > 1
+        for wire in self.wires:
+            wire.start()
         for s in self.switches.values():
             s.stp = s.stp or multi
             s.start()
@@ -480,10 +538,37 @@ class Network:
             time.sleep(self.stp_converge)
         return self
 
+    def drain_star(self):
+        """等待一次星型 RAW 突发全部处理完，再统计交付结果。
+
+        只用于发送者均已停止、无额外延迟队列和后台控制流量的单交换机实验。
+        按上行接收、交换机发送、主机接收的顺序等待，包含正在处理的最后一帧。
+        """
+        if len(self.switches) != 1 or any(w.latency for w in self.wires):
+            raise ValueError("drain_star 仅支持无额外传播延迟的单交换机星型网络")
+        switch = next(iter(self.switches.values()))
+        if not switch._running or switch.stp:
+            raise RuntimeError("需要正在运行且未启用 STP 的星型交换机")
+        for port in switch.ports:
+            port.rx_queue.join()
+        for q in switch.out_q:
+            q.join()
+        for host in self.hosts.values():
+            host.nic.rx_queue.join()
+
     def stop(self):
         for x in list(self.hosts.values()) + list(self.switches.values()):
             x.stop()
-        time.sleep(0.15)
+        for wire in self.wires:
+            wire.stop()
+        for host in self.hosts.values():
+            if host.transport is not None:
+                host.transport.stop()
+        workers = [h._worker for h in self.hosts.values()]
+        workers.extend(t for sw in self.switches.values() for t in sw._workers)
+        for worker in workers:
+            if worker is not None and worker is not threading.current_thread():
+                worker.join()
 
     def __getitem__(self, name):
         return self.hosts.get(name) or self.switches[name]

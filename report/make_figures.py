@@ -1,6 +1,6 @@
 """
 生成报告用插图（中文标注，按 13.8 cm 印制宽度设计，等效字号 >= 7 pt）
-数据来源：results/*.json（experiments/ 已运行的结果）；BER、无线、流控时序等快速实验在此重新运行（固定随机种子）。
+定量曲线直接取自 results/*.json。波形示意和星座图用固定输入绘制。
 运行：python report/make_figures.py   -> report/figures/*.png
 """
 import json
@@ -23,6 +23,8 @@ import numpy as np
 
 # 缺字直接报错，避免交出方框
 warnings.filterwarnings("error", message=".*Glyph.*missing.*")
+from exp_modulation import MODS, theory
+
 plt.rcParams.update({
     "font.sans-serif": ["Arial Unicode MS", "PingFang SC", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC",
                         "Source Han Sans SC", "WenQuanYi Micro Hei"], "font.family": "sans-serif", "axes.unicode_minus": True,
@@ -35,7 +37,7 @@ CL = ["#2a6fdb", "#e4572e", "#17a398", "#f2a541", "#8e5cc4", "#5b6770", "#c2185b
 
 
 def load(name):
-    with open(os.path.join(ROOT, "results", name)) as f:
+    with open(os.path.join(ROOT, "results", name), encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -106,7 +108,7 @@ def fig_topology():
         a.add_patch(FancyBboxPatch((x - 0.3, 0.05), 0.6, 0.4, boxstyle="round,pad=0.02", fc="#0f1b2d", ec="none", zorder=2))
         a.text(x, 0.25, n, color="white", ha="center", va="center", fontsize=8, zorder=3)
     a.text(2.2, 1.5, "级联链路", ha="center", fontsize=7.6, color=CL[4])
-    a.text(2.2, 2.0, "H1→H4 经过两跳", ha="center", fontsize=8)
+    a.text(2.2, 2.0, "H1→H4 经两台交换机", ha="center", fontsize=8)
     a.set_title("(b) 两台交换机级联", fontsize=8.6)
     a = ax[2]
     a.set_xlim(-1.5, 1.5)
@@ -116,7 +118,7 @@ def fig_topology():
         (x1, y1), (x2, y2) = P[u], P[v]
         a.plot([x1, x2], [y1, y2], color=CL[4] if not blocked else CL[5], lw=1.6, ls="-" if not blocked else "--", zorder=1)
     bx, by = 0.3 * P["S2"][0] + 0.7 * P["S3"][0], 0.3 * P["S2"][1] + 0.7 * P["S3"][1]
-    a.text(bx + 0.05, by + 0.05, "✕", color=CL[1], fontsize=12, ha="center", va="center", weight="bold", zorder=4)
+    a.text(bx + 0.05, by + 0.05, "×", color=CL[1], fontsize=12, ha="center", va="center", weight="bold", zorder=4)
     a.text(bx + 0.55, by - 0.05, "阻塞", color=CL[1], fontsize=7.8, ha="center")
     for n, (x, y) in P.items():
         a.add_patch(FancyBboxPatch((x - 0.3, y - 0.17), 0.6, 0.34, boxstyle="round,pad=0.02", fc=CL[4], ec="none", zorder=2))
@@ -135,15 +137,17 @@ def fig_topology():
 def fig_burst():
     from cable import Cable
     from netsim.phy import PhyConfig, PhyLayer
-    from netsim.utils import bits_to_bytes
-    rng = np.random.default_rng(8)
-    bits = rng.integers(0, 2, 64, dtype=np.uint8)
+    from netsim.utils import random_bits
+    fn = load("functional.json")
+    rng = np.random.default_rng(fn["seed"])
+    bits = random_bits(fn["level1"]["bitstream"]["n_bits"], rng)
     phy = PhyLayer(PhyConfig(sps=16), rng=rng)
-    np.random.seed(5)
-    sig = phy.transmit_frame(bits_to_bytes(bits))
+    np.random.seed(fn["seed"])
+    sig = phy.transmit_bits(bits)
     cab = Cable(noise_level=0.3)
     rx = cab.transmit(sig)
     res = phy.receive_frame(rx)
+    assert res.start == fn["level1"]["bitstream"]["start"] and np.array_equal(res.bits, bits)
     L = phy.preamble.size
     fig, ax = plt.subplots(2, 1, figsize=(W, 3.2), sharex=True, gridspec_kw={"hspace": 0.45})
     ax[0].plot(sig, lw=0.4, color=CL[0])
@@ -157,7 +161,7 @@ def fig_burst():
     ax[0].legend(loc="upper right", ncol=3, fontsize=7.8, bbox_to_anchor=(1.0, 1.32))
     ax[0].set_title("发送突发（BPSK，16 采样/比特）", loc="left")
     ax[1].set_title(f"经 Cable 后接收（noise=0.3，实测 SNR={cab.get_signal_stats()['snr_db']:.1f} dB），"
-                    f"检测起点 = 第 {res.start} 个采样", loc="left")
+                    f"前导码起点索引 = {res.start}", loc="left")
     ax[1].set_xlabel("采样序号")
     save(fig, "f02_burst.png")
     return res, cab.get_signal_stats()
@@ -201,7 +205,7 @@ def fig_shannon():
     for c, key, lab in zip(CL, ["bpsk/sps16/raw", "bpsk/sps4/H74", "qpsk/sps4/raw", "qam16/sps4/raw"],
                            ["BPSK sps16", "BPSK sps4+Hamming", "QPSK sps4", "16QAM sps4"]):
         ax[0].plot(snr, [r["cfgs"][key] / 1e3 or np.nan for r in rows], "o--", color=c, ms=2.5, lw=0.9, label=lab)
-    ax[0].plot(snr, [r["best"] / 1e3 or np.nan for r in rows], "s-", color=CL[6], lw=1.6, ms=3.5, label="自适应（24 种配置取最优）")
+    ax[0].plot(snr, [r["best"] / 1e3 or np.nan for r in rows], "s-", color=CL[6], lw=1.6, ms=3.5, label="离线最优（24 种配置）")
     ax[0].set_yscale("log")
     ax[0].set_ylim(8, 8000)
     ax[0].set_xlabel("实测每采样 SNR (dB)")
@@ -215,23 +219,19 @@ def fig_shannon():
     ax[1].set_xlabel("SNR (dB)")
     ax[1].set_ylabel("最优速率 / 容量 (%)")
     ax[1].set_ylim(0, 35)
-    ax[1].set_title("(b) 自适应方案的效率")
+    ax[1].set_title("(b) 离线最优配置的效率")
     save(fig, "f05_shannon.png")
 
 
 # ---------------------------------------------------------------- Level 3
 def fig_modulation():
-    from exp_modulation import AVG_E, MODS, sim_ber, theory, ATT
-    from netsim.phy import BITS_PER_SYMBOL
+    d = load("modulation.json")
     lab = {"ask": "ASK", "fsk": "FSK", "bpsk": "BPSK", "qpsk": "QPSK", "qam16": "16QAM"}
-    rng = np.random.default_rng(2024)
     fig, ax = plt.subplots(1, 2, figsize=(W, 2.9))
-    eb = np.arange(0, 15, 1.0)
-    out = {}
+    eb = np.array(d["ebn0_db"])
+    out = d["ber"]
     for c, m in zip(CL, MODS):
-        e_b = ATT ** 2 * 8 / 2 * AVG_E[m] / BITS_PER_SYMBOL[m]
-        sims = [sim_ber(m, np.sqrt(e_b / (2 * 10 ** (e / 10))), 8, rng) for e in eb]
-        out[m] = sims
+        sims = out[m]
         xx = np.linspace(0, 14, 200)
         ax[0].semilogy(xx, theory(m, 10 ** (xx / 10)), color=c, lw=0.9)
         ax[0].semilogy(eb, np.where(np.array(sims) > 0, sims, np.nan), "o", color=c, ms=3, label=lab[m])
@@ -240,9 +240,9 @@ def fig_modulation():
     ax[0].set_ylabel("误比特率")
     ax[0].set_title("(a) 仿真（点）与理论（线）")
     ax[0].legend(fontsize=7.6)
-    noise = np.array([0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.6, 2.0])
+    noise = d["noise"]
     for c, m in zip(CL, MODS):
-        b = [sim_ber(m, s, 16, rng, max_bits=120_000, min_err=150) for s in noise]
+        b = d["ber_noise"][m]
         ax[1].semilogy(noise, np.where(np.array(b) > 0, b, np.nan), "o-", color=c, ms=3, lw=1, label=lab[m])
     ax[1].set_ylim(1e-6, 0.6)
     ax[1].set_xlabel("Cable noise_level")
@@ -278,29 +278,27 @@ def fig_coding():
     fig, ax = plt.subplots(2, 2, figsize=(W, 4.6))
     a = ax[0, 0]
     a.semilogy(n, [r["ber_uncoded"] for r in bl], "o-", color=CL[1], label="无编码")
-    a.semilogy(n, [r["ber_channel"] or np.nan for r in bl], "^--", color=CL[5], label="编码后信道原始误码")
+    a.semilogy(n, [r["ber_before"] or np.nan for r in bl], "^--", color=CL[5], label="信息位译码前")
     a.semilogy(n, [r["ber_decoded"] or np.nan for r in bl], "s-", color=CL[0], label="Hamming 译码后")
     a.set_xlabel("noise_level")
     a.set_ylabel("误比特率")
     a.set_title("(a) 误码率")
     a.legend(fontsize=7.4, loc="lower right")
     a = ax[0, 1]
-    xs = [r for r in bl if r["raw_err"] > 0]
-    a.plot([r["noise"] for r in xs], [r["correct_rate"] * 100 for r in xs], "d-", color=CL[2])
+    xs = [r for r in bl if r["correct_rate"] is not None]
+    a.plot([r["noise"] for r in xs], [r["correct_rate"] * 100 for r in xs], "d-", color=CL[2], label="纠正原有错误")
+    a.plot([r["noise"] for r in xs], [r["net_reduction"] * 100 for r in xs], "s--", color=CL[4], label="误码率净降幅")
     a.set_xlabel("noise_level")
-    a.set_ylabel("被纠正的错误比例 (%)")
-    a.set_ylim(80, 101)
-    a.set_title("(b) 纠错率")
-    a2 = a.twinx()
-    a2.semilogy([r["noise"] for r in xs], [r["ber_channel"] for r in xs], ":", color=CL[5])
-    a2.set_ylabel("原始误码率（虚线）", color=CL[5])
-    a2.grid(False)
+    a.set_ylabel("比例 (%)")
+    a.set_ylim(min(r["net_reduction"] * 100 for r in xs) - 4, 103)
+    a.set_title("(b) 同一批信息位的译码效果")
+    a.legend(loc="lower left", fontsize=7.5)
     a = ax[1, 0]
     a.plot(n, [r["fsr_uncoded"] for r in fl], "o-", color=CL[1], label="无编码")
     a.plot(n, [r["fsr_coded"] for r in fl], "s-", color=CL[0], label="Hamming(7,4)")
     a.set_xlabel("noise_level")
     a.set_ylabel("帧成功率")
-    a.set_title("(c) 128 字节帧的交付率")
+    a.set_title("(c) 128 字节载荷的交付率")
     a.legend()
     a = ax[1, 1]
     a.plot(n, [r["goodput_uncoded"] / 1e3 for r in fl], "o-", color=CL[1], label="无编码")
@@ -321,7 +319,7 @@ def fig_transport():
     ax[0].set_xscale("log", base=2)
     ax[0].set_xlabel("发送窗口（段）")
     ax[0].set_ylabel("有效吞吐 (kb/s)")
-    ax[0].set_title("(a) 窗口大小与吞吐")
+    ax[0].set_title("(a) 窗口与吞吐（三轮中位数）")
     ax[0].annotate("停等", (1, w[0]["goodput"] / 1e3), xytext=(1.3, 30), fontsize=8)
     for c, cod, lab in [(CL[1], False, "无编码"), (CL[0], True, "Hamming(7,4)")]:
         rr = [r for r in nz if r["coding"] == cod]
@@ -335,26 +333,26 @@ def fig_transport():
 
 
 def fig_flow():
-    from exp_transport import exp_flow
-    np.random.seed(0)
-    tr = np.array(exp_flow())
+    tr = np.array(load("transport.json")["flow"])
     fig, ax = plt.subplots(figsize=(W, 2.3))
     ax.step(tr[:, 0], tr[:, 1], where="post", color=CL[1], lw=1, label="接收端通告 rwnd")
     ax.step(tr[:, 0], tr[:, 2], where="post", color=CL[0], lw=1, label="发送端在途段数")
     a2 = ax.twinx()
-    a2.plot(tr[:, 0], tr[:, 3], color=CL[2], lw=1.2)
+    a2.plot(tr[:, 0], tr[:, 3], color=CL[2], lw=1.2, label="累计确认段数",
+            marker="o", markevery=[-1], markersize=3)
     a2.set_ylabel("累计确认段数", color=CL[2])
     a2.grid(False)
     ax.set_xlabel("时间 (s)")
     ax.set_ylabel("段数")
-    ax.legend(loc="center right", fontsize=7.8)
+    ax.legend(handles=ax.get_lines() + a2.get_lines(), ncol=3, loc="lower center",
+              bbox_to_anchor=(0.5, 1.0), fontsize=7.5, columnspacing=1.4)
     save(fig, "f09_flow.png")
     return tr
 
 
 def fig_concurrency():
     d = load("concurrency.json")
-    ns, cs = [1, 2, 3, 4, 6], [1, 2, 4, 6]
+    ns, cs = d["senders"], d["client_counts"]
     fig, ax = plt.subplots(1, 2, figsize=(W, 2.6))
     x = np.arange(len(ns))
     ax[0].bar(x - 0.2, np.array(d["concurrent"]) * 100, 0.4, color=CL[0], label="多线程交换机")
@@ -369,7 +367,7 @@ def fig_concurrency():
     ax[1].plot(cs, d["server"], "o-", color=CL[0], label="每连接一线程")
     ax[1].plot(cs, d["server_serial"], "s--", color=CL[1], label="串行服务")
     ax[1].set_xlabel("同时下载的客户端数")
-    ax[1].set_ylabel("全部完成用时 (s)")
+    ax[1].set_ylabel("用时中位数 (s)")
     ax[1].set_title("(b) MFTP 服务器（各取 6 KB）")
     ax[1].legend()
     fig.tight_layout()
@@ -377,14 +375,14 @@ def fig_concurrency():
 
 
 def fig_wireless():
-    from netsim.wireless import ber_scheme, ergodic_capacity
+    d = load("wireless.json")
     sch = [("awgn", "AWGN 无衰落"), ("siso", "SISO 瑞利"), ("mrc2", "1×2 MRC"), ("mrt2", "2×1 MRT"),
            ("mrc4", "1×4 MRC"), ("eig2x2", "2×2 SVD 波束成形"), ("smux2x2_zf", "2×2 空间复用 ZF")]
-    snr = np.arange(0, 26, 2.5)
+    snr = np.array(d["snr_db"])
     fig, ax = plt.subplots(1, 2, figsize=(W, 3.3))
     res = {}
     for c, (k, lab) in zip(CL, sch):
-        b = [ber_scheme(k, s, n_blocks=6000) for s in snr]
+        b = d["ber"][k]
         res[k] = b
         ax[0].semilogy(snr, np.where(np.array(b) > 0, b, np.nan), "o-", ms=2.5, lw=1, color=c, label=lab)
     ax[0].set_ylim(1e-5, 0.5)
@@ -393,9 +391,9 @@ def fig_wireless():
     ax[0].set_title("(a) 分集与波束成形")
     h, l = ax[0].get_legend_handles_labels()
     fig.legend(h, l, fontsize=7.6, ncol=4, loc="lower center", bbox_to_anchor=(0.5, 0.0))
-    s2 = np.arange(0, 31, 3)
+    s2 = d["capacity_snr_db"]
     for c, (nt, nr) in zip(CL, [(1, 1), (1, 2), (2, 2), (4, 4)]):
-        ax[1].plot(s2, [ergodic_capacity(nt, nr, s, trials=600) for s in s2], "o-", ms=2.5, lw=1, color=c, label=f"{nt}×{nr}")
+        ax[1].plot(s2, d["capacity"][f"{nt}x{nr}"], "o-", ms=2.5, lw=1, color=c, label=f"{nt}×{nr}")
     ax[1].set_xlabel("SNR (dB)")
     ax[1].set_ylabel("遍历容量 (bit/s/Hz)")
     ax[1].set_title("(b) MIMO 容量")
@@ -407,15 +405,16 @@ def fig_wireless():
 
 def fig_wireless_net():
     d = load("wireless_net.json")
-    lab = {"AWGN Cable": "AWGN（原 Cable）", "Rayleigh 1 rx": "瑞利衰落，1 支路",
-           "Rayleigh 2 rx MRC": "瑞利衰落，2 支路 MRC", "Rayleigh 4 rx MRC": "瑞利衰落，4 支路 MRC"}
-    fig, ax = plt.subplots(figsize=(W * 0.62, 2.6))
+    lab = {"AWGN Cable": "有线 AWGN", "Rayleigh 1 rx": "瑞利单支路",
+           "Rayleigh 2 rx MRC": "1×2 MRC", "Rayleigh 4 rx MRC": "1×4 MRC", "2x2 SVD": "2×2 SVD"}
+    fig, ax = plt.subplots(figsize=(5.1, 2.5))
     for c, (k, v) in zip(CL, d["delivery"].items()):
         ax.plot(d["noises"], np.array(v) * 100, "o-", ms=3, color=c, label=lab.get(k, k))
     ax.set_xlabel("Cable noise_level")
-    ax.set_ylabel("128 字节帧交付率 (%)")
-    ax.set_ylim(35, 103)
-    ax.legend(fontsize=7.4, loc="lower left")
+    ax.set_ylabel("两段链路端到端交付率 (%)")
+    ax.set_ylim(-3, 105)
+    ax.legend(fontsize=8, bbox_to_anchor=(1.0, .5), loc="center left")
+    fig.tight_layout()
     save(fig, "f16_wireless_net.png")
 
 
@@ -428,7 +427,7 @@ def fig_adaptive():
     ax[0].axhline(0.95, color="k", lw=0.6, ls=":")
     ax[0].set_xlabel("实测每采样 SNR (dB)")
     ax[0].set_ylabel("帧成功率")
-    ax[0].set_title("(a) MCS 门限标定（sps=16）")
+    ax[0].set_title(f"(a) MCS 标定（{d['frame_bytes']} B 帧）")
     ax[0].legend(fontsize=6.9, loc="lower right")
     rows = d["transfer"]
     noises = sorted({r["noise"] for r in rows})
@@ -439,13 +438,16 @@ def fig_adaptive():
         ax[1].bar(x + (i - 1.5) * 0.2, [v if v else 0 for v in t], 0.2, color=c, label=n)
         for xi, v in zip(x, t):
             if not v:
-                ax[1].text(xi + (i - 1.5) * 0.2, 0.08, "✕", ha="center", color=c, fontsize=8)
+                stage = next(r["phase"] for r in rows if r["noise"] == noises[xi] and r["scheme"] == n)
+                ax[1].text(xi + (i - 1.5) * 0.2, 0.04, "C" if stage == "connect" else "D",
+                           ha="center", color=c, fontsize=8)
     ax[1].set_xticks(x)
     ax[1].set_xticklabels([str(n) for n in noises])
     ax[1].set_xlabel("Cable noise_level")
     ax[1].set_ylabel("传完 20 KB 用时 (s)")
-    ax[1].set_title("(b) 固定 MCS 与自适应（✕=25 s 内失败）")
-    ax[1].legend(fontsize=7.2, loc="upper left")
+    ax[1].set_title("(b) 失败阶段（C 建连，D 传输）")
+    ax[1].set_ylim(0, 1.45 * max(r["time"] or 0 for r in rows))
+    ax[1].legend(fontsize=7, loc="upper left", ncol=2, columnspacing=0.7, handlelength=1.1)
     fig.tight_layout()
     save(fig, "f17_adaptive.png")
 

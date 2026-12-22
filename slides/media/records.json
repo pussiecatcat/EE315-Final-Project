@@ -1,0 +1,214 @@
+{
+  "runs": {
+    "l1": {
+      "file": "recordings/logs/L1.log",
+      "cmd": "python -X utf8 demos/demo_level1.py --step --log=recordings/logs/L1.log",
+      "sha256": "ef86d913c805d030acc0881a1d12e8eede87e7047c33904a60f73dc504cd2841"
+    },
+    "l2": {
+      "file": "recordings/logs/L2.log",
+      "cmd": "python -X utf8 demos/demo_level2.py --step --log=recordings/logs/L2.log",
+      "sha256": "9ed068d95c7d8e793afa4a368cefda90e9b9922e15b7c9b033f0025273f05236"
+    },
+    "l3": {
+      "file": "recordings/logs/L3.log",
+      "cmd": "python -X utf8 demos/demo_level3.py all --step --log=recordings/logs/L3.log",
+      "sha256": "3ee13565f915ebec0edab0c8b92ea33b8b1ced16e1109d534f65738bfea92aa3"
+    }
+  },
+  "remarks": "同一轮 VS Code 录屏的原始日志节选。每个区间按连续原文保存，首行为 1。另附独立复跑的样本用于检验调度差异。bits.png 是同一配置的本地 VS Code 原生截图，数值可对照视频 00:12。动图按事件顺序放慢，日志计时保持原值。",
+  "excerpts": {
+    "bits": {
+      "run": "l1",
+      "first": 5,
+      "lines": [
+        "[上层] 随机生成 61 bit 比特流（不要求是 8 的倍数，种子 315）:",
+        "       1101010101100011110101000000010110101111010110011101001010101",
+        "[PHY ] BPSK 调制: 每比特 16 个采样点，载波 2 周期/比特",
+        "       突发 = 空闲 + 前导码(26bit Barker-13x2) + PHY头(32bit→Hamming 56bit) + 载荷(61bit + 3bit 补位) + 空闲",
+        "       共 2412 个采样点，前 8 个: [0. 0. 0. 0. 0. 0. 0. 0.]",
+        "[线路] Cable(length=100 m, attenuation=0.1, noise_level=0.3)",
+        "       接收信号均值 0.0051, 标准差 0.6892, 实测 SNR 6.67 dB",
+        "[PHY ] 互相关帧同步: 前导码起点 = 采样点 51，信道增益估计 g = 0.9001 (理论 e^-0.1 = 0.9048)，估计 SNR = 6.6 dB",
+        "       PHY 头解析: 长度 8B（末字节填充 3 bit）, 调制 bpsk, 编码 False",
+        "[上层] 恢复比特流:",
+        "       1101010101100011110101000000010110101111010110011101001010101",
+        "       恢复 61 bit，比特错误数: 0 / 61"
+      ]
+    },
+    "slices": {
+      "run": "l1",
+      "first": 34,
+      "lines": [
+        "[ 17.714s][MAC ][A       ] 发送 938B -> 0x0B，分为 8 个分片 (MTU=128)",
+        "[ 17.716s][PHY ][A       ]   TX [RAW 0x0A->0x0B msg#1 frag 1/8 128B] -> 1128 bits 调制上线",
+        "[ 17.718s][PHY ][A       ]   TX [RAW 0x0A->0x0B msg#1 frag 2/8 128B] -> 1128 bits 调制上线",
+        "[ 17.720s][PHY ][B       ]   RX [RAW 0x0A->0x0B msg#1 frag 1/8 128B] SNR≈9.6dB gain=0.883",
+        "[ 17.721s][PHY ][A       ]   TX [RAW 0x0A->0x0B msg#1 frag 3/8 128B] -> 1128 bits 调制上线",
+        "[ 17.723s][PHY ][A       ]   TX [RAW 0x0A->0x0B msg#1 frag 4/8 128B] -> 1128 bits 调制上线",
+        "[ 17.725s][PHY ][B       ]   RX [RAW 0x0A->0x0B msg#1 frag 2/8 128B] SNR≈10.0dB gain=0.910",
+        "[ 17.726s][PHY ][A       ]   TX [RAW 0x0A->0x0B msg#1 frag 5/8 128B] -> 1128 bits 调制上线",
+        "[ 17.728s][PHY ][A       ]   TX [RAW 0x0A->0x0B msg#1 frag 6/8 128B] -> 1128 bits 调制上线",
+        "[ 17.729s][PHY ][B       ]   RX [RAW 0x0A->0x0B msg#1 frag 3/8 128B] SNR≈10.7dB gain=0.912",
+        "[ 17.730s][PHY ][A       ]   TX [RAW 0x0A->0x0B msg#1 frag 7/8 128B] -> 1128 bits 调制上线",
+        "[ 17.732s][PHY ][A       ]   TX [RAW 0x0A->0x0B msg#1 frag 8/8 46B] -> 472 bits 调制上线",
+        "[ 17.734s][PHY ][B       ]   RX [RAW 0x0A->0x0B msg#1 frag 4/8 128B] SNR≈10.2dB gain=0.912",
+        "[ 17.737s][PHY ][B       ]   RX [RAW 0x0A->0x0B msg#1 frag 5/8 128B] SNR≈10.9dB gain=0.915",
+        "[ 17.740s][PHY ][B       ]   RX [RAW 0x0A->0x0B msg#1 frag 6/8 128B] SNR≈10.1dB gain=0.921",
+        "[ 17.744s][PHY ][B       ]   RX [RAW 0x0A->0x0B msg#1 frag 7/8 128B] SNR≈10.2dB gain=0.887",
+        "[ 17.746s][PHY ][B       ]   RX [RAW 0x0A->0x0B msg#1 frag 8/8 46B] SNR≈9.9dB gain=0.915",
+        "[ 17.747s][MAC ][B       ] 收到来自 0x0A 的完整消息 938B",
+        "[B] 重组得到 938 字节，与原文一致: True"
+      ]
+    },
+    "flood": {
+      "run": "l2",
+      "first": 11,
+      "lines": [
+        "[  1.201s][MAC ][H1      ] 发送 17B -> 0x03，分为 1 个分片 (MTU=128)",
+        "[  1.235s][SW  ][SW      ] 学习: 地址 0x01 位于端口 0",
+        "[  1.236s][SW  ][SW      ] 端口 0 收到 [RAW 0x01->0x03 msg#0 frag 1/1 17B] -> 未知目的，泛洪 到端口 [1, 2, 3]",
+        "[  1.240s][MAC ][H3      ] 收到来自 0x01 的完整消息 17B",
+        "  H3 收到: (1, b'Hi H3, this is H1')",
+        "  H2/H4 收到了泛洪帧但目的地址不是自己，已丢弃: H2.not_mine=1, H4.not_mine=1",
+        "  [SW 转发表]",
+        "    0x01 -> port 0"
+      ]
+    },
+    "reply": {
+      "run": "l2",
+      "first": 25,
+      "lines": [
+        "[  7.893s][MAC ][H3      ] 发送 26B -> 0x01，分为 1 个分片 (MTU=128)",
+        "[  7.896s][SW  ][SW      ] 学习: 地址 0x03 位于端口 2",
+        "[  7.896s][SW  ][SW      ] 端口 2 收到 [RAW 0x03->0x01 msg#0 frag 1/1 26B] -> 查表转发 到端口 [0]",
+        "[  7.899s][MAC ][H1      ] 收到来自 0x03 的完整消息 26B",
+        "  H1 收到: (3, b'Hello H1, got your message')",
+        "  [SW 转发表]",
+        "    0x01 -> port 0",
+        "    0x03 -> port 2"
+      ]
+    },
+    "retx": {
+      "run": "l3",
+      "first": 9,
+      "lines": [
+        "[  1.350s][TP  ][H3      ] H3:7<->0x01:100 检测到缺口: 期望 seq=3 收到 seq=5，发送 NAK",
+        "[  1.362s][TP  ][H1      ] H1:100<->0x03:7 重传 seq=3 (NAK, 第1次重传, RTO=126ms)",
+        "[  1.394s][TP  ][H3      ] H3:7<->0x01:100 检测到缺口: 期望 seq=4 收到 seq=11，发送 NAK",
+        "[  1.398s][TP  ][H1      ] H1:100<->0x03:7 重传 seq=4 (NAK, 第1次重传, RTO=144ms)",
+        "[  1.434s][TP  ][H3      ] H3:7<->0x01:100 检测到缺口: 期望 seq=14 收到 seq=17，发送 NAK",
+        "[  1.555s][TP  ][H1      ] H1:100<->0x03:7 重传 seq=14 (超时, 第1次重传, RTO=138ms)"
+      ]
+    },
+    "confirmed": {
+      "run": "l3",
+      "first": 63,
+      "lines": [
+        "  收到 6000B，SHA-256 一致: True，交付用时 2.54s",
+        "  已确认数据段 53/53，重传 41 次",
+        "  发送端统计: {'window_full': 40, 'data_tx': 53, 'acked': 53, 'nak_rx': 9, 'retx': 41, 'retx_NAK': 5, 'timeouts': 26, 'retx_超时': 36}"
+      ]
+    },
+    "flow": {
+      "run": "l3",
+      "first": 78,
+      "lines": [
+        "  [发送] 消息 #0 已进入发送窗口，对端 rwnd=4 在途=1",
+        "  [发送] 消息 #1 已进入发送窗口，对端 rwnd=4 在途=2",
+        "  [发送] 消息 #2 已进入发送窗口，对端 rwnd=4 在途=3",
+        "  [发送] 消息 #3 已进入发送窗口，对端 rwnd=4 在途=4",
+        "[ 10.772s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 10.824s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 10.878s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 10.932s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 10.985s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.037s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.043s][TP  ][H2      ] H2:7<->0x01:100 窗口重新打开 rwnd=1，发送窗口更新",
+        "  [应用] 读取消息 #0，当前通告窗口 rwnd=1",
+        "  [发送] 消息 #4 已进入发送窗口，对端 rwnd=1 在途=1",
+        "[ 11.092s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.144s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.197s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.251s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.305s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.348s][TP  ][H2      ] H2:7<->0x01:100 窗口重新打开 rwnd=1，发送窗口更新",
+        "  [应用] 读取消息 #1，当前通告窗口 rwnd=1",
+        "  [发送] 消息 #5 已进入发送窗口，对端 rwnd=1 在途=1",
+        "[ 11.379s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.433s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.487s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.542s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.596s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.653s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.653s][TP  ][H2      ] H2:7<->0x01:100 窗口重新打开 rwnd=1，发送窗口更新",
+        "  [应用] 读取消息 #2，当前通告窗口 rwnd=1",
+        "  [发送] 消息 #6 已进入发送窗口，对端 rwnd=1 在途=1",
+        "[ 11.708s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.761s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.813s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.867s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.920s][TP  ][H1      ] H1:100<->0x02:7 对端 rwnd=0，发送窗口探测 PROBE",
+        "[ 11.957s][TP  ][H2      ] H2:7<->0x01:100 窗口重新打开 rwnd=1，发送窗口更新",
+        "  [应用] 读取消息 #3，当前通告窗口 rwnd=1",
+        "  [发送] 消息 #7 已进入发送窗口，对端 rwnd=1 在途=1",
+        "[ 12.259s][TP  ][H2      ] H2:7<->0x01:100 窗口重新打开 rwnd=1，发送窗口更新",
+        "  [应用] 读取消息 #4，当前通告窗口 rwnd=1",
+        "  [应用] 读取消息 #5，当前通告窗口 rwnd=2",
+        "  [应用] 读取消息 #6，当前通告窗口 rwnd=3",
+        "  [应用] 读取消息 #7，当前通告窗口 rwnd=4",
+        "  收齐 8 条，内容与顺序一致，已确认 8/8，窗口探测 22 次"
+      ]
+    },
+    "coding": {
+      "run": "l3",
+      "first": 129,
+      "lines": [
+        "  无编码      : 交付  0/30，交换机丢弃坏帧 25，H2 CRC 丢弃  5，H2 通过校验的帧共执行 FEC 翻转 0 个比特",
+        "  Hamming(7,4): 交付 30/30，交换机丢弃坏帧  0，H2 CRC 丢弃  0，H2 通过校验的帧共执行 FEC 翻转 131 个比特"
+      ]
+    },
+    "file": {
+      "run": "l3",
+      "first": 175,
+      "lines": [
+        "[ 37.885s][APP ][H4      ] 0x01:100 \"PUT /report.txt MFTP/1.0\" -> 201 Created (0B)",
+        "[ 37.894s][APP ][H1      ] PUT /report.txt -> 201 Created (0B, 153ms)",
+        "",
+        "> PUT report.txt (1980B) -> 201 Created",
+        "[ 38.011s][APP ][H4      ] 0x01:100 \"GET /report.txt MFTP/1.0\" -> 200 OK (1980B)",
+        "[ 38.048s][APP ][H1      ] GET /report.txt -> 200 OK (1980B, 152ms)",
+        "> GET report.txt  -> 与上传内容一致，SHA-256 dd39db13c73a0a7f...",
+        "[ 38.060s][APP ][H4      ] 0x01:100 \"HEAD /report.txt MFTP/1.0\" -> 200 OK (0B)",
+        "[ 38.074s][APP ][H1      ] HEAD /report.txt -> 200 OK (0B, 25ms)",
+        "> HEAD report.txt -> 200, X-File-Size=1980"
+      ]
+    }
+  },
+  "independent": {
+    "cmd": "python -X utf8 -u demos/demo_level3.py --seed 315 transport coding app",
+    "sha256": "6bc086312ec6ebba40e762d427e26916ea686dd083aeae48143b03c7e05c3d8d",
+    "observations": [
+      {
+        "first": 64,
+        "lines": [
+          "  收到 6000B，SHA-256 一致: True，交付用时 2.02s",
+          "  已确认数据段 53/53，重传 42 次"
+        ]
+      },
+      {
+        "first": 121,
+        "lines": [
+          "  收齐 8 条，内容与顺序一致，已确认 8/8，窗口探测 23 次"
+        ]
+      },
+      {
+        "first": 127,
+        "lines": [
+          "  无编码      : 交付  0/30，交换机丢弃坏帧 25，H2 CRC 丢弃  5，H2 通过校验的帧共执行 FEC 翻转 0 个比特",
+          "  Hamming(7,4): 交付 28/30，交换机丢弃坏帧  0，H2 CRC 丢弃  2，H2 通过校验的帧共执行 FEC 翻转 118 个比特"
+        ]
+      }
+    ]
+  }
+}

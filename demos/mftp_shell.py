@@ -39,8 +39,8 @@ def main():
             break
         if not line:
             continue
-        cmd, *a = shlex.split(line)
         try:
+            cmd, *a = shlex.split(line)
             if cmd in ("quit", "exit"):
                 break
             elif cmd == "help":

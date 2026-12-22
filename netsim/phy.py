@@ -21,13 +21,13 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .coding import crc8, hamming74_decode, hamming74_encode
-from .utils import bits_to_bytes, bits_to_int, bytes_to_bits, int_to_bits
+from .utils import bits_to_bytes, bits_to_int, bytes_to_bits, device_rng, int_to_bits
 
 MOD_IDS = {"bpsk": 0, "ask": 1, "fsk": 2, "qpsk": 3, "qam16": 4}
 MOD_NAMES = {v: k for k, v in MOD_IDS.items()}
 BITS_PER_SYMBOL = {"bpsk": 1, "ask": 1, "fsk": 1, "qpsk": 2, "qam16": 4}
 
-# 链路自适应的 MCS 门限表（sps=16、约 140 字节帧）：(所需每采样 SNR dB, 调制, 是否 Hamming)
+# 链路自适应的 MCS 门限表（sps=16、141 字节 MAC 帧）：(所需每采样 SNR dB, 调制, 是否 Hamming)
 # 按速率从高到低排列；门限为帧成功率 >= 95% 所需的 SNR，由 experiments/exp_adaptive.py 标定
 # （BPSK 不编码与 QPSK+Hamming 门限相同而速率更低，故不入表）
 MCS_TABLE = [
@@ -190,7 +190,7 @@ class PhyRxResult:
     start: int = -1
     modulation: str = ""
     coding: bool = False
-    corrected_bits: int = 0
+    corrected_bits: int = 0         # 译码器执行的翻转次数，含校验位和可能的误纠
     soft: np.ndarray = field(default=None, repr=False)
     bits: np.ndarray = field(default=None, repr=False)   # 精确到比特的载荷（去掉末字节填充）
     branch_gains: tuple = ()                             # 多天线接收时各支路的增益估计
@@ -207,7 +207,7 @@ def _xcorr_valid(x: np.ndarray, p: np.ndarray) -> np.ndarray:
 class PhyLayer:
     def __init__(self, cfg: PhyConfig | None = None, rng: np.random.Generator | None = None):
         self.cfg = cfg or PhyConfig()
-        self.rng = rng or np.random.default_rng()
+        self.rng = rng if rng is not None else device_rng()
         self.bpsk = Modem("bpsk", self.cfg.sps, self.cfg.amplitude)
         self.preamble = self.bpsk.modulate(PREAMBLE_BITS)
         self._modems = {}

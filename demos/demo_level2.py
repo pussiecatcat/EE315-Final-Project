@@ -8,9 +8,10 @@ Level 2 演示：星型拓扑多主机通信
   5. 两台交换机级联（多跳转发）
   6. 三台交换机成环：生成树（STP）阻塞冗余端口，防止广播风暴
 
-用法: python demos/demo_level2.py [--step] [--seed N]
+用法: python demos/demo_level2.py [--step] [--seed N] [--log=新文件.log]
 """
-import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 from _common import pause  # noqa
 
@@ -31,7 +32,9 @@ def main():
     banner("1. H1 -> H3（交换机还不认识 H3：学习 H1 + 泛洪）")
     H["H1"].send(0x03, "Hi H3, this is H1")
     print("  H3 收到:", H["H3"].recv(5))
-    import time; time.sleep(0.1)
+    net.drain_star()
+    if H["H2"].recv(0) is not None or H["H4"].recv(0) is not None:
+        raise RuntimeError("非目标主机收到单播")
     print(f"  H2/H4 收到了泛洪帧但目的地址不是自己，已丢弃: H2.not_mine={H['H2'].stats['not_mine']}, "
           f"H4.not_mine={H['H4'].stats['not_mine']}")
     show_table(sw)
@@ -53,17 +56,27 @@ def main():
     banner("4. 多主机同时发送：H1->H2, H2->H3, H3->H4, H4->H1 各 5 条")
     Log.set_levels(SW=False, MAC=False)
     pairs = [("H1", 2), ("H2", 3), ("H3", 4), ("H4", 1)]
+    def payload(src, dst, i):
+        return (f"{src}->0x{dst:02X} #{i} " + "x" * 150).encode()
+
     def go(src, dst):
         for i in range(5):
-            H[src].send(dst, f"{src}->0x{dst:02X} #{i} " + "x" * 150)
-    ths = [threading.Thread(target=go, args=p) for p in pairs]
-    for t in ths: t.start()
-    for t in ths: t.join()
-    for n in ("H1", "H2", "H3", "H4"):
+            H[src].send(dst, payload(src, dst, i))
+
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        runs = [workers.submit(go, *pair) for pair in pairs]
+        for run in runs:
+            run.result()
+    net.drain_star()
+    for src, dst in pairs:
+        host = H[f"H{dst}"]
         got = []
-        while (m := H[n].recv(1.0)) is not None:
-            got.append(m[1].split(b" ")[0].decode())
-        print(f"  {n} 收到 {len(got)} 条: {sorted(set(got))}")
+        while (m := host.recv(0)) is not None:
+            got.append(m)
+        expected = [(H[src].addr, payload(src, dst, i)) for i in range(5)]
+        if sorted(got) != sorted(expected):
+            raise RuntimeError(f"{host.name} 收到的来源、序号或内容不符")
+        print(f"  {host.name} 从 {src} 收到 {len(got)} 条，逐条核验通过")
     print(f"  交换机统计: {dict(sw.stats)}")
     net.stop()
     Log.set_levels(SW=True, MAC=True)
@@ -91,10 +104,12 @@ def main():
     for s in net3.switches.values():
         print(f"  {s.name}: 根桥={s.root_id} 到根代价={s.root_cost} 端口角色={s.port_role}")
     h1.send(0xFF, "broadcast in a loop")
-    import time; time.sleep(1.0)
+    time.sleep(1.0)
+    first = {s.name: s.stats["fwd"] for s in net3.switches.values()}
     print("  H2 收到:", h2.recv(1))
     time.sleep(1.0)
-    print("  2 s 内各交换机转发的数据帧数:", {s.name: s.stats["fwd"] for s in net3.switches.values()}, "（不再增长，无广播风暴）")
+    second = {s.name: s.stats["fwd"] for s in net3.switches.values()}
+    print("  1 s / 2 s 转发帧数:", first, second, "计数稳定:", first == second)
     net3.stop()
 
 

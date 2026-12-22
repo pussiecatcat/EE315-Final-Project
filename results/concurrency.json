@@ -14,27 +14,645 @@
   0.16666666666666666
  ],
  "server": [
-  1.4380059242248535,
-  1.4862089157104492,
-  1.8997340202331543,
-  4.397822856903076
+  1.3590724000096088,
+  1.450205700006336,
+  2.0698445000016363,
+  2.8215282000019215
  ],
  "server_serial": [
-  1.4481780529022217,
-  2.7279250621795654,
-  5.3426549434661865,
-  7.9424450397491455
+  1.345825700002024,
+  2.592220799997449,
+  4.990093399988837,
+  7.437203599998611
  ],
- "oversubscription": {
+ "server_speedup": [
+  0.9911986449813629,
+  1.796471938158574,
+  2.4081012849053893,
+  2.6358778196842216
+ ],
+ "switch_trials": [
+  {
+   "expected": 20,
+   "received": 20,
+   "verified": 20,
+   "missing": 0,
+   "unexpected": 0,
+   "duplicates": 0,
+   "delivered": 1.0,
+   "senders": 1,
+   "concurrent": true,
+   "busy_drop": 0,
+   "queue_drop": 0
+  },
+  {
+   "expected": 20,
+   "received": 20,
+   "verified": 20,
+   "missing": 0,
+   "unexpected": 0,
+   "duplicates": 0,
+   "delivered": 1.0,
+   "senders": 1,
+   "concurrent": false,
+   "busy_drop": 0,
+   "queue_drop": 0
+  },
+  {
+   "expected": 40,
+   "received": 40,
+   "verified": 40,
+   "missing": 0,
+   "unexpected": 0,
+   "duplicates": 0,
+   "delivered": 1.0,
+   "senders": 2,
+   "concurrent": true,
+   "busy_drop": 0,
+   "queue_drop": 0
+  },
+  {
+   "expected": 40,
+   "received": 20,
+   "verified": 20,
+   "missing": 20,
+   "unexpected": 0,
+   "duplicates": 0,
+   "delivered": 0.5,
+   "senders": 2,
+   "concurrent": false,
+   "busy_drop": 20,
+   "queue_drop": 0
+  },
+  {
+   "expected": 60,
+   "received": 60,
+   "verified": 60,
+   "missing": 0,
+   "unexpected": 0,
+   "duplicates": 0,
+   "delivered": 1.0,
+   "senders": 3,
+   "concurrent": true,
+   "busy_drop": 0,
+   "queue_drop": 0
+  },
+  {
+   "expected": 60,
+   "received": 20,
+   "verified": 20,
+   "missing": 40,
+   "unexpected": 0,
+   "duplicates": 0,
+   "delivered": 0.3333333333333333,
+   "senders": 3,
+   "concurrent": false,
+   "busy_drop": 40,
+   "queue_drop": 0
+  },
+  {
+   "expected": 80,
+   "received": 80,
+   "verified": 80,
+   "missing": 0,
+   "unexpected": 0,
+   "duplicates": 0,
+   "delivered": 1.0,
+   "senders": 4,
+   "concurrent": true,
+   "busy_drop": 0,
+   "queue_drop": 0
+  },
+  {
+   "expected": 80,
+   "received": 20,
+   "verified": 20,
+   "missing": 60,
+   "unexpected": 0,
+   "duplicates": 0,
+   "delivered": 0.25,
+   "senders": 4,
+   "concurrent": false,
+   "busy_drop": 60,
+   "queue_drop": 0
+  },
+  {
+   "expected": 120,
+   "received": 120,
+   "verified": 120,
+   "missing": 0,
+   "unexpected": 0,
+   "duplicates": 0,
+   "delivered": 1.0,
+   "senders": 6,
+   "concurrent": true,
+   "busy_drop": 0,
+   "queue_drop": 0
+  },
+  {
+   "expected": 120,
+   "received": 20,
+   "verified": 20,
+   "missing": 100,
+   "unexpected": 0,
+   "duplicates": 0,
+   "delivered": 0.16666666666666666,
+   "senders": 6,
+   "concurrent": false,
+   "busy_drop": 100,
+   "queue_drop": 0
+  }
+ ],
+ "server_trials": [
+  {
+   "server": {
+    "clients": 1,
+    "concurrent": true,
+    "seed": 2024,
+    "time": 1.3612511000101222,
+    "bytes_each": 6000,
+    "sha256": "3d61ee3a20b6550426abc9c3d6b145bd1b18d336bb1b263a0b55f1f466267ae4",
+    "verified": 1,
+    "verified_clients": [
+     1
+    ],
+    "served": 1,
+    "errors": [],
+    "ok": true
+   },
+   "server_serial": {
+    "clients": 1,
+    "concurrent": false,
+    "seed": 2024,
+    "time": 1.345825700002024,
+    "bytes_each": 6000,
+    "sha256": "3d61ee3a20b6550426abc9c3d6b145bd1b18d336bb1b263a0b55f1f466267ae4",
+    "verified": 1,
+    "verified_clients": [
+     1
+    ],
+    "served": 1,
+    "errors": [],
+    "ok": true
+   },
+   "speedup": 0.9886682185175215
+  },
+  {
+   "server_serial": {
+    "clients": 1,
+    "concurrent": false,
+    "seed": 2025,
+    "time": 1.3444891000108328,
+    "bytes_each": 6000,
+    "sha256": "c52c5683eeb27cba93d1de6902e119c31c401a0fa83ed01fe7590eb4842b084c",
+    "verified": 1,
+    "verified_clients": [
+     1
+    ],
+    "served": 1,
+    "errors": [],
+    "ok": true
+   },
+   "server": {
+    "clients": 1,
+    "concurrent": true,
+    "seed": 2025,
+    "time": 1.356427499995334,
+    "bytes_each": 6000,
+    "sha256": "c52c5683eeb27cba93d1de6902e119c31c401a0fa83ed01fe7590eb4842b084c",
+    "verified": 1,
+    "verified_clients": [
+     1
+    ],
+    "served": 1,
+    "errors": [],
+    "ok": true
+   },
+   "speedup": 0.9911986449813629
+  },
+  {
+   "server": {
+    "clients": 1,
+    "concurrent": true,
+    "seed": 2026,
+    "time": 1.3590724000096088,
+    "bytes_each": 6000,
+    "sha256": "aeb92e6452af42ad6d59fc8349f2e240b3ac4d9085990ba78f6b9f182106a41f",
+    "verified": 1,
+    "verified_clients": [
+     1
+    ],
+    "served": 1,
+    "errors": [],
+    "ok": true
+   },
+   "server_serial": {
+    "clients": 1,
+    "concurrent": false,
+    "seed": 2026,
+    "time": 1.349838499998441,
+    "bytes_each": 6000,
+    "sha256": "aeb92e6452af42ad6d59fc8349f2e240b3ac4d9085990ba78f6b9f182106a41f",
+    "verified": 1,
+    "verified_clients": [
+     1
+    ],
+    "served": 1,
+    "errors": [],
+    "ok": true
+   },
+   "speedup": 0.9932057335495132
+  },
+  {
+   "server": {
+    "clients": 2,
+    "concurrent": true,
+    "seed": 2024,
+    "time": 1.450205700006336,
+    "bytes_each": 6000,
+    "sha256": "3d61ee3a20b6550426abc9c3d6b145bd1b18d336bb1b263a0b55f1f466267ae4",
+    "verified": 2,
+    "verified_clients": [
+     1,
+     2
+    ],
+    "served": 2,
+    "errors": [],
+    "ok": true
+   },
+   "server_serial": {
+    "clients": 2,
+    "concurrent": false,
+    "seed": 2024,
+    "time": 2.587089999986347,
+    "bytes_each": 6000,
+    "sha256": "3d61ee3a20b6550426abc9c3d6b145bd1b18d336bb1b263a0b55f1f466267ae4",
+    "verified": 2,
+    "verified_clients": [
+     1,
+     2
+    ],
+    "served": 2,
+    "errors": [],
+    "ok": true
+   },
+   "speedup": 1.7839469255810012
+  },
+  {
+   "server_serial": {
+    "clients": 2,
+    "concurrent": false,
+    "seed": 2025,
+    "time": 3.025763300000108,
+    "bytes_each": 6000,
+    "sha256": "c52c5683eeb27cba93d1de6902e119c31c401a0fa83ed01fe7590eb4842b084c",
+    "verified": 2,
+    "verified_clients": [
+     1,
+     2
+    ],
+    "served": 2,
+    "errors": [],
+    "ok": true
+   },
+   "server": {
+    "clients": 2,
+    "concurrent": true,
+    "seed": 2025,
+    "time": 1.4597688999929233,
+    "bytes_each": 6000,
+    "sha256": "c52c5683eeb27cba93d1de6902e119c31c401a0fa83ed01fe7590eb4842b084c",
+    "verified": 2,
+    "verified_clients": [
+     1,
+     2
+    ],
+    "served": 2,
+    "errors": [],
+    "ok": true
+   },
+   "speedup": 2.0727687101806156
+  },
+  {
+   "server": {
+    "clients": 2,
+    "concurrent": true,
+    "seed": 2026,
+    "time": 1.4429509000037797,
+    "bytes_each": 6000,
+    "sha256": "aeb92e6452af42ad6d59fc8349f2e240b3ac4d9085990ba78f6b9f182106a41f",
+    "verified": 2,
+    "verified_clients": [
+     1,
+     2
+    ],
+    "served": 2,
+    "errors": [],
+    "ok": true
+   },
+   "server_serial": {
+    "clients": 2,
+    "concurrent": false,
+    "seed": 2026,
+    "time": 2.592220799997449,
+    "bytes_each": 6000,
+    "sha256": "aeb92e6452af42ad6d59fc8349f2e240b3ac4d9085990ba78f6b9f182106a41f",
+    "verified": 2,
+    "verified_clients": [
+     1,
+     2
+    ],
+    "served": 2,
+    "errors": [],
+    "ok": true
+   },
+   "speedup": 1.796471938158574
+  },
+  {
+   "server": {
+    "clients": 4,
+    "concurrent": true,
+    "seed": 2024,
+    "time": 2.0698445000016363,
+    "bytes_each": 6000,
+    "sha256": "3d61ee3a20b6550426abc9c3d6b145bd1b18d336bb1b263a0b55f1f466267ae4",
+    "verified": 4,
+    "verified_clients": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "served": 4,
+    "errors": [],
+    "ok": true
+   },
+   "server_serial": {
+    "clients": 4,
+    "concurrent": false,
+    "seed": 2024,
+    "time": 4.984395200008294,
+    "bytes_each": 6000,
+    "sha256": "3d61ee3a20b6550426abc9c3d6b145bd1b18d336bb1b263a0b55f1f466267ae4",
+    "verified": 4,
+    "verified_clients": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "served": 4,
+    "errors": [],
+    "ok": true
+   },
+   "speedup": 2.4081012849053893
+  },
+  {
+   "server_serial": {
+    "clients": 4,
+    "concurrent": false,
+    "seed": 2025,
+    "time": 4.990093399988837,
+    "bytes_each": 6000,
+    "sha256": "c52c5683eeb27cba93d1de6902e119c31c401a0fa83ed01fe7590eb4842b084c",
+    "verified": 4,
+    "verified_clients": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "served": 4,
+    "errors": [],
+    "ok": true
+   },
+   "server": {
+    "clients": 4,
+    "concurrent": true,
+    "seed": 2025,
+    "time": 2.079542899999069,
+    "bytes_each": 6000,
+    "sha256": "c52c5683eeb27cba93d1de6902e119c31c401a0fa83ed01fe7590eb4842b084c",
+    "verified": 4,
+    "verified_clients": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "served": 4,
+    "errors": [],
+    "ok": true
+   },
+   "speedup": 2.399610702905466
+  },
+  {
+   "server": {
+    "clients": 4,
+    "concurrent": true,
+    "seed": 2026,
+    "time": 2.0455386000103317,
+    "bytes_each": 6000,
+    "sha256": "aeb92e6452af42ad6d59fc8349f2e240b3ac4d9085990ba78f6b9f182106a41f",
+    "verified": 4,
+    "verified_clients": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "served": 4,
+    "errors": [],
+    "ok": true
+   },
+   "server_serial": {
+    "clients": 4,
+    "concurrent": false,
+    "seed": 2026,
+    "time": 5.246846699999878,
+    "bytes_each": 6000,
+    "sha256": "aeb92e6452af42ad6d59fc8349f2e240b3ac4d9085990ba78f6b9f182106a41f",
+    "verified": 4,
+    "verified_clients": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "served": 4,
+    "errors": [],
+    "ok": true
+   },
+   "speedup": 2.5650196481129113
+  },
+  {
+   "server": {
+    "clients": 6,
+    "concurrent": true,
+    "seed": 2024,
+    "time": 2.849931099990499,
+    "bytes_each": 6000,
+    "sha256": "3d61ee3a20b6550426abc9c3d6b145bd1b18d336bb1b263a0b55f1f466267ae4",
+    "verified": 6,
+    "verified_clients": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "served": 6,
+    "errors": [],
+    "ok": true
+   },
+   "server_serial": {
+    "clients": 6,
+    "concurrent": false,
+    "seed": 2024,
+    "time": 7.4437192999903345,
+    "bytes_each": 6000,
+    "sha256": "3d61ee3a20b6550426abc9c3d6b145bd1b18d336bb1b263a0b55f1f466267ae4",
+    "verified": 6,
+    "verified_clients": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "served": 6,
+    "errors": [],
+    "ok": true
+   },
+   "speedup": 2.611894477033199
+  },
+  {
+   "server_serial": {
+    "clients": 6,
+    "concurrent": false,
+    "seed": 2025,
+    "time": 7.437203599998611,
+    "bytes_each": 6000,
+    "sha256": "c52c5683eeb27cba93d1de6902e119c31c401a0fa83ed01fe7590eb4842b084c",
+    "verified": 6,
+    "verified_clients": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "served": 6,
+    "errors": [],
+    "ok": true
+   },
+   "server": {
+    "clients": 6,
+    "concurrent": true,
+    "seed": 2025,
+    "time": 2.8215282000019215,
+    "bytes_each": 6000,
+    "sha256": "c52c5683eeb27cba93d1de6902e119c31c401a0fa83ed01fe7590eb4842b084c",
+    "verified": 6,
+    "verified_clients": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "served": 6,
+    "errors": [],
+    "ok": true
+   },
+   "speedup": 2.6358778196842216
+  },
+  {
+   "server": {
+    "clients": 6,
+    "concurrent": true,
+    "seed": 2026,
+    "time": 2.8089406000071904,
+    "bytes_each": 6000,
+    "sha256": "aeb92e6452af42ad6d59fc8349f2e240b3ac4d9085990ba78f6b9f182106a41f",
+    "verified": 6,
+    "verified_clients": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "served": 6,
+    "errors": [],
+    "ok": true
+   },
+   "server_serial": {
+    "clients": 6,
+    "concurrent": false,
+    "seed": 2026,
+    "time": 7.422797799998079,
+    "bytes_each": 6000,
+    "sha256": "aeb92e6452af42ad6d59fc8349f2e240b3ac4d9085990ba78f6b9f182106a41f",
+    "verified": 6,
+    "verified_clients": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "served": 6,
+    "errors": [],
+    "ok": true
+   },
+   "speedup": 2.6425613272060926
+  }
+ ],
+ "client_counts": [
+  1,
+  2,
+  4,
+  6
+ ],
+ "senders": [
+  1,
+  2,
+  3,
+  4,
+  6
+ ],
+ "repeats": 3,
+ "burst": {
   "raw": {
-   "delivered": 0.7583333333333333,
-   "queue_drop": 145,
-   "time": 1.4400441646575928
+   "expected": 600,
+   "received": 460,
+   "verified": 460,
+   "missing": 140,
+   "unexpected": 0,
+   "duplicates": 0,
+   "delivered": 0.7666666666666667,
+   "queue_drop": 140,
+   "time": 2.5479415000008885,
+   "retx": 0
   },
   "transport": {
+   "expected": 600,
+   "received": 600,
+   "verified": 600,
+   "missing": 0,
+   "unexpected": 0,
+   "duplicates": 0,
    "delivered": 1.0,
    "queue_drop": 0,
-   "time": 0.5160822868347168
+   "time": 3.2257888999884017,
+   "retx": 0
   }
  }
 }

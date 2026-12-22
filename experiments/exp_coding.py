@@ -1,6 +1,6 @@
 """
 实验 3：信道编码 Hamming(7,4) 性能测试
-  (a) 原始信道误码率 vs 纠错后残余误码率，及纠错率 = 1 - 残余错误/原始错误
+  (a) 对相同信息位，比较译码前后的 BER、原有错误纠正比例及新增错误
   (b) 有/无编码的帧成功率（PHY+MAC 真实帧，CRC 判定）
   (c) 有/无编码的有效传输速率
 """
@@ -9,7 +9,7 @@ import json
 from common import *  # noqa
 
 from cable import Cable
-from netsim.coding import hamming74_decode, hamming74_encode
+from netsim.coding import hamming74_decode, hamming74_encode, hamming74_metrics
 from netsim.mac import Frame
 from netsim.phy import Modem, PhyConfig, PhyLayer
 
@@ -29,20 +29,21 @@ def bit_level(noises, rng, nbits=200_000):
         code = hamming74_encode(info)
         rxc, _ = m.demodulate(Cable(noise_level=n).transmit(m.modulate(code)), gain=ATT)
         raw_err = int(np.sum(rxc != code))
-        dec, corrected = hamming74_decode(rxc)
-        res_err = int(np.sum(dec != info))
-        out.append({"noise": n, "ber_uncoded": ber_unc, "ber_channel": raw_err / code.size,
-                    "ber_decoded": res_err / nbits, "raw_err": raw_err, "res_err": res_err,
-                    "correct_rate": 1 - res_err / raw_err if raw_err else 1.0})
-        print(f"  noise={n:.2f} BER unc={ber_unc:.2e} ch={raw_err / code.size:.2e} dec={res_err / nbits:.2e} "
-              f"纠错率={out[-1]['correct_rate'] * 100:.1f}%")
+        dec, flips = hamming74_decode(rxc)
+        row = hamming74_metrics(info, rxc, dec)
+        row.update(noise=n, ber_uncoded=ber_unc, ber_channel=raw_err / code.size,
+                   raw_err=raw_err, decoder_flips=flips)
+        out.append(row)
+        rate = f"{row['correct_rate']:.2%}" if row["correct_rate"] is not None else "N/A"
+        print(f"  noise={n:.2f} BER unc={ber_unc:.2e} before={row['ber_before']:.2e} "
+              f"after={row['ber_decoded']:.2e} corrected={rate} new={row['introduced_info']}")
     return out
 
 
 def frame_level(noises, rng, nf=150):
     out = []
     for n in noises:
-        row = {"noise": n}
+        row = {"noise": n, "frames": nf}
         for cod in (False, True):
             p = PhyLayer(PhyConfig(sps=SPS, fs=FS, max_idle=16), rng=rng)
             ok = samples = 0
@@ -54,6 +55,8 @@ def frame_level(noises, rng, nf=150):
                 f = Frame.from_bytes(r.data) if r.data else None
                 ok += f is not None and f.payload == pl
             k = "coded" if cod else "uncoded"
+            row[f"success_{k}"] = ok
+            row[f"samples_{k}"] = samples
             row[f"fsr_{k}"] = ok / nf
             row[f"goodput_{k}"] = ok * 128 * 8 / (samples / FS)
         print(f"  noise={n:.2f} FSR unc={row['fsr_uncoded']:.2f} coded={row['fsr_coded']:.2f} "
@@ -67,20 +70,21 @@ def main():
     noises = np.round(np.arange(0.4, 1.45, 0.1), 2)
     bl = bit_level(noises, rng)
     fl = frame_level(noises, rng)
-    with open(os.path.join(DATA_DIR, "coding.json"), "w") as f:
-        json.dump({"bit": bl, "frame": fl}, f, indent=1, default=float)
+    with open(os.path.join(DATA_DIR, "coding.json"), "w", encoding="utf-8") as f:
+        json.dump({"seed": SEED, "info_seed": 11, "fs": FS, "sps": SPS, "bit": bl, "frame": fl},
+                  f, indent=1, allow_nan=False, default=float)
 
     fig, ax = plt.subplots(1, 3, figsize=(15.5, 4.3), gridspec_kw={"wspace": 0.42})
     ax[0].semilogy(noises, [r["ber_uncoded"] for r in bl], "o-", color=COLORS[1], label="uncoded BER")
-    ax[0].semilogy(noises, [r["ber_channel"] for r in bl], "^--", color=COLORS[5], label="coded: raw channel BER (before decoding)")
-    ax[0].semilogy(noises, [max(r["ber_decoded"], 1e-7) for r in bl], "s-", color=COLORS[0], label="coded: residual BER (after Hamming)")
+    ax[0].semilogy(noises, [r["ber_before"] or np.nan for r in bl], "^--", color=COLORS[5], label="information bits before decoding")
+    ax[0].semilogy(noises, [r["ber_decoded"] or np.nan for r in bl], "s-", color=COLORS[0], label="information bits after decoding")
     ax[0].set_xlabel("Cable noise_level")
     ax[0].set_ylabel("BER")
-    ax[0].set_title("Bit error rate, BPSK sps=16")
+    ax[0].set_title("BPSK, sps=16 (zero BER omitted)")
     ax[0].legend(fontsize=7.5, loc="lower right")
     a2 = ax[0].twinx()
-    a2.plot(noises, [r["correct_rate"] * 100 for r in bl], "d:", color=COLORS[2])
-    a2.set_ylabel("errors corrected (%)", color=COLORS[2])
+    a2.plot(noises, [r["correct_rate"] * 100 if r["correct_rate"] is not None else np.nan for r in bl], "d:", color=COLORS[2])
+    a2.set_ylabel("initial data errors corrected (%)", color=COLORS[2])
     a2.set_ylim(0, 105)
     a2.grid(False)
 

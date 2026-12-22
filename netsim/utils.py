@@ -10,6 +10,21 @@ import time
 import numpy as np
 
 
+# Cable 使用传统 numpy 随机流。把设备随机源分开，避免空闲长度等消耗信道噪声序列。
+_devices = np.random.SeedSequence()
+
+
+def seed_simulation(seed: int):
+    """在创建设备之前设置一次。多线程下各链路调用 Cable 的先后顺序仍会变化。"""
+    global _devices
+    np.random.seed(seed)
+    _devices = np.random.SeedSequence(seed)
+
+
+def device_rng():
+    return np.random.default_rng(_devices.spawn(1)[0])
+
+
 # ---------------------------------------------------------------------------
 # 比特流转换（MSB first）
 # ---------------------------------------------------------------------------

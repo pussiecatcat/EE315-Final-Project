@@ -6,7 +6,7 @@ Level 1 演示：点对点通信
   4. 有噪声时系统表现 + CRC 差错检测
   5. 不同噪声下传输速率 vs 香农容量
 
-用法: python demos/demo_level1.py [--step] [--seed N]
+用法: python demos/demo_level1.py [--step] [--seed N] [--log=新文件.log]
 """
 import time
 
@@ -28,10 +28,12 @@ def part1_bitstream():
     phy = PhyLayer(PhyConfig(sps=16, modulation="bpsk"), rng=RNG)
     sig = phy.transmit_bits(bits)
     print(f"[PHY ] BPSK 调制: 每比特 16 个采样点，载波 2 周期/比特")
-    print(f"       突发 = 空闲 + 前导码({PREAMBLE_BITS.size}bit Barker-13x2) + PHY头(32bit→Hamming 56bit) + 载荷({bits.size}bit)")
+    padded = bits.size + (-bits.size) % 8
+    print(f"       突发 = 空闲 + 前导码({PREAMBLE_BITS.size}bit Barker-13x2) + PHY头(32bit→Hamming 56bit)"
+          f" + 载荷({bits.size}bit + {padded - bits.size}bit 补位) + 空闲")
     print(f"       共 {sig.size} 个采样点，前 8 个: {np.round(sig[:8], 3)}")
     cable = Cable(length=100, attenuation=0.1, noise_level=0.3)
-    print(f"[线路] {cable}")
+    print("[线路] Cable(length=100 m, attenuation=0.1, noise_level=0.3)")
     rx = cable.transmit(sig)
     st = cable.get_signal_stats()
     print(f"       接收信号均值 {st['output_mean']:.4f}, 标准差 {st['output_std']:.4f}, 实测 SNR {st['snr_db']:.2f} dB")
@@ -43,6 +45,8 @@ def part1_bitstream():
     rbits = res.bits
     print(f"[上层] 恢复比特流:\n       {bits_preview(rbits, 64)}")
     print(f"       恢复 {rbits.size} bit，比特错误数: {int(np.sum(rbits != bits))} / {bits.size}")
+    if not np.array_equal(bits, rbits):
+        raise RuntimeError("收到的比特流与原文不符")
     # 画一张突发结构图
     try:
         import matplotlib
@@ -55,14 +59,15 @@ def part1_bitstream():
         for a in ax:
             a.axvspan(res.start, res.start + L, color="#f2a541", alpha=0.25, label="preamble")
             a.axvspan(res.start + L, res.start + L + 56 * 16, color="#17a398", alpha=0.2, label="PHY header")
-            a.axvspan(res.start + L + 56 * 16, res.start + L + 56 * 16 + bits.size * 16, color="#2a6fdb", alpha=0.12, label="payload")
+            a.axvspan(res.start + L + 56 * 16, res.start + L + 56 * 16 + padded * 16, color="#2a6fdb", alpha=0.12, label="payload")
         ax[0].set_title("TX burst (BPSK, 16 samples/bit)")
         ax[1].set_title(f"RX after Cable (noise=0.3, SNR={st['snr_db']:.1f} dB) — detected start at sample {res.start}")
         ax[0].legend(loc="upper right", ncol=3, fontsize=8)
         fig.tight_layout()
         p = f"{ROOT}/figures/demo_l1_burst.png"
         fig.savefig(p, dpi=160)
-        print(f"       波形图已保存: {p}")
+        plt.close(fig)
+        print("       波形图已保存: figures/demo_l1_burst.png")
     except Exception as e:
         print("plot skipped:", e)
 
@@ -74,6 +79,8 @@ def part2_string(net):
     print(f"[A] 发送: {msg!r}  ({len(msg.encode())} 字节, {len(string_to_bits(msg))} bit)")
     a.send(b.addr, msg)
     src, data = b.recv(timeout=5)
+    if src != a.addr or data != msg.encode():
+        raise RuntimeError("短消息的来源或内容有误")
     print(f"[B] 收到来自 0x{src:02X}: {data.decode()!r}  一致: {data.decode() == msg}")
 
 
@@ -86,14 +93,18 @@ def part3_fragment(net):
     a.send(b.addr, long_msg)
     src, data = b.recv(timeout=10)
     Log.set_levels(PHY=False)
+    if src != a.addr or data != long_msg.encode():
+        raise RuntimeError("分片重组后来源或内容有误")
     print(f"[B] 重组得到 {len(data)} 字节，与原文一致: {data.decode() == long_msg}")
 
 
 def part4_noise():
     banner("4. 有噪声时的系统表现（每个噪声水平发送 40 帧 x 128B，BPSK）")
-    print(f"{'noise':>6} {'SNR(dB)':>8} {'误码率BER':>10} {'CRC检出':>8} {'PHY丢弃':>8} {'成功率':>7}")
+    # 中文字符在终端中占两列，表头按实际显示列宽对齐。
+    print(f"{'noise':>6} {'SNR(dB)':>8} {'误码率BER':>7} {'CRC检出':>6} {'PHY丢弃':>6} {'成功率':>4}")
     np.random.seed(SEED)        # 重新设种子：前面网络部分消耗的随机数个数不固定
     rng = np.random.default_rng(SEED)
+    undetected = 0
     for noise in [0.0, 0.3, 0.6, 0.7, 0.8, 0.9, 1.0]:
         phy = PhyLayer(PhyConfig(sps=16), rng=rng)
         ok = crc = lost = err = tot = 0
@@ -107,16 +118,19 @@ def part4_noise():
             if r.data is None:
                 lost += 1
                 continue
-            err += int(np.sum(bytes_to_bits(r.data) != bytes_to_bits(raw)))
-            tot += len(raw) * 8
+            if len(r.data) == len(raw):
+                err += int(np.sum(bytes_to_bits(r.data) != bytes_to_bits(raw)))
+                tot += len(raw) * 8
             if Frame.from_bytes(r.data) is None:
                 crc += 1
+            elif r.data != raw:
+                undetected += 1
             else:
                 ok += 1
         snr = np.mean(snrs) if noise > 0 else float("inf")
         print(f"{noise:>6} {snr:>8.1f} {err / max(tot, 1):>10.2e} {crc:>8} {lost:>8} {ok / 40 * 100:>6.0f}%")
-    print("说明: 有比特错误的帧全部被 CRC-32 检出并丢弃，不会把错误数据交给上层。")
-    print("      （每点 40 帧用于现场演示；报告中的表格用 experiments/exp_functional.py 每点 200 帧生成）")
+    print(f"本轮共有 {undetected} 帧通过校验但内容不符。")
+    print("每点 40 帧用于现场演示，报告表格采用独立的每点 200 帧实验。")
 
 
 def part5_shannon():
@@ -126,8 +140,9 @@ def part5_shannon():
     if not os.path.exists(p):
         print("先运行 python experiments/exp_shannon.py 生成数据")
         return
-    rows = json.load(open(p))
-    print(f"{'noise':>6} {'SNR(dB)':>8} {'香农容量(kb/s)':>14} {'实测最优(kb/s)':>14}  最优配置")
+    with open(p, encoding="utf-8") as f:
+        rows = json.load(f)
+    print(f"{'noise':>6} {'SNR(dB)':>8} {'香农容量(kb/s)':>10} {'实测最优(kb/s)':>10}  最优配置")
     for r in rows:
         print(f"{r['noise']:>6} {r['snr_db']:>8.1f} {r['capacity'] / 1e3:>14.1f} {r['best'] / 1e3:>14.1f}  {r['best_cfg']}")
     print("图: figures/l1_shannon.png")

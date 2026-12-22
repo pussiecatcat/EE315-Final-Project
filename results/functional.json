@@ -6,7 +6,7 @@
    "n_rx": 61,
    "errors": 0,
    "start": 51,
-   "gain": 0.9000680348816612,
+   "gain": 0.9000680348816614,
    "snr_db": 6.673584979373906
   },
   "string": {
@@ -26,10 +26,14 @@
     "ber": 0.0,
     "ber_theory": 0.0,
     "crc_detected": 0,
+    "undetected": 0,
     "phy_lost": 0,
     "success": 1.0,
     "success_theory": 1.0,
-    "frame_bits": 1128
+    "frame_bits": 1128,
+    "bits_compared": 225600,
+    "bit_errors": 0,
+    "frames": 200
    },
    {
     "noise": 0.3,
@@ -37,65 +41,89 @@
     "ber": 0.0,
     "ber_theory": 7.261367256016727e-18,
     "crc_detected": 0,
+    "undetected": 0,
     "phy_lost": 0,
     "success": 1.0,
     "success_theory": 1.0,
-    "frame_bits": 1128
+    "frame_bits": 1128,
+    "bits_compared": 225600,
+    "bit_errors": 0,
+    "frames": 200
    },
    {
     "noise": 0.6,
-    "snr_db": 0.5425058913374471,
+    "snr_db": 0.5425058913374466,
     "ber": 8.865248226950355e-06,
-    "ber_theory": 9.975230491781843e-06,
+    "ber_theory": 9.975230491781845e-06,
     "crc_detected": 2,
+    "undetected": 0,
     "phy_lost": 0,
     "success": 0.99,
     "success_theory": 0.9888109521703491,
-    "frame_bits": 1128
+    "frame_bits": 1128,
+    "bits_compared": 225600,
+    "bit_errors": 2,
+    "frames": 200
    },
    {
     "noise": 0.7,
-    "snr_db": -0.794166978943789,
+    "snr_db": -0.7941669789437895,
     "ber": 0.00010638297872340425,
-    "ber_theory": 0.0001280431018559175,
+    "ber_theory": 0.00012804310185591747,
     "crc_detected": 22,
+    "undetected": 0,
     "phy_lost": 0,
     "success": 0.89,
     "success_theory": 0.8655052258033168,
-    "frame_bits": 1128
+    "frame_bits": 1128,
+    "bits_compared": 225600,
+    "bit_errors": 24,
+    "frames": 200
    },
    {
     "noise": 0.8,
-    "snr_db": -1.9488645455348683,
+    "snr_db": -1.9488645455348688,
     "ber": 0.0006560283687943263,
-    "ber_theory": 0.0006893264705636363,
+    "ber_theory": 0.0006893264705636365,
     "crc_detected": 101,
+    "undetected": 0,
     "phy_lost": 0,
     "success": 0.495,
     "success_theory": 0.45940257736765944,
-    "frame_bits": 1128
+    "frame_bits": 1128,
+    "bits_compared": 225600,
+    "bit_errors": 148,
+    "frames": 200
    },
    {
     "noise": 0.9,
-    "snr_db": -2.976109232900214,
+    "snr_db": -2.9761092329002143,
     "ber": 0.0021897163120567376,
     "ber_theory": 0.0022301428509224354,
     "crc_detected": 186,
+    "undetected": 0,
     "phy_lost": 0,
     "success": 0.07,
     "success_theory": 0.08058760799488149,
-    "frame_bits": 1128
+    "frame_bits": 1128,
+    "bits_compared": 225600,
+    "bit_errors": 494,
+    "frames": 200
    },
    {
     "noise": 1.0,
-    "snr_db": -3.899932562382475,
+    "snr_db": -3.899932562382476,
     "ber": 0.005159574468085106,
-    "ber_theory": 0.005244661801555491,
+    "ber_theory": 0.0052446618015554915,
     "crc_detected": 199,
+    "undetected": 0,
     "phy_lost": 0,
     "success": 0.005,
     "success_theory": 0.0026543734993305285,
-    "frame_bits": 1128
+    "frame_bits": 1128,
+    "bits_compared": 225600,
+    "bit_errors": 1164,
+    "frames": 200
    }
   ]
  },
@@ -160,7 +188,7 @@
    },
    "sw_stats": {
     "rx": 43,
-    "fwd": 47
+    "fwd": 49
    },
    "table": "    0x01 -> port 0\n    0x02 -> port 1\n    0x03 -> port 2\n    0x04 -> port 3"
   },
@@ -175,7 +203,7 @@
    },
    "sw_stats": {
     "rx": 43,
-    "fwd": 47
+    "fwd": 49
    },
    "table": "    0x01 -> port 0\n    0x02 -> port 1\n    0x03 -> port 2\n    0x04 -> port 3"
   },
@@ -282,6 +310,12 @@
    "code": 405,
    "reason": "Method Not Allowed",
    "body_len": 0
+  },
+  {
+   "request": "ECHO /",
+   "code": 200,
+   "reason": "OK",
+   "body_len": 4
   }
  ]
 }

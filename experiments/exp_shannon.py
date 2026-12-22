@@ -71,7 +71,7 @@ def main():
     ax[0].plot(x, FS / 2 * np.log2(1 + 10 ** (x / 10)) / 1e3, "k-", lw=2, label="Shannon  C = B·log2(1+SNR), B = fs/2")
     for c, key in zip(COLORS, ["bpsk/sps16/raw", "bpsk/sps4/H74", "qpsk/sps4/raw", "qam16/sps8/raw", "qam16/sps4/raw"]):
         ax[0].plot(snr, [r["cfgs"][key] / 1e3 or np.nan for r in rows], "o--", color=c, ms=3, lw=1, label=key)
-    ax[0].plot(snr, [r["best"] / 1e3 or np.nan for r in rows], "s-", color=COLORS[6], lw=2, ms=5, label="adaptive (best of 24 configs)")
+    ax[0].plot(snr, [r["best"] / 1e3 or np.nan for r in rows], "s-", color=COLORS[6], lw=2, ms=5, label="offline best of 24 configs")
     ax[0].set_yscale("log")
     ax[0].set_ylim(8, 8000)
     ax[0].set_xlabel("measured SNR per sample (dB)")
@@ -87,8 +87,8 @@ def main():
     for i, r in enumerate(rows):
         ax[1].text(i, r["best"] / r["capacity"] * 100 + 1, r["best_cfg"].replace("/", "\n"), ha="center", fontsize=6)
     ax[1].set_ylabel("best goodput / capacity (%)")
-    ax[1].set_title("Efficiency of the adaptive scheme (label = chosen config)")
-    ax[1].set_ylim(0, 100)
+    ax[1].set_title("Offline maximum (labels show the winning configuration)")
+    ax[1].set_ylim(0, 38)
     save(fig, "l1_shannon.png")
 
 

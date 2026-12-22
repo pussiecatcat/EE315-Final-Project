@@ -40,7 +40,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 
-from .transport import TransportLayer
+from .transport import ConnectionError_, TransportLayer
 from .utils import Log
 
 VERSION = "MFTP/1.0"
@@ -120,14 +120,14 @@ class MFTPServer:
         self._fs_lock = threading.Lock()
         self._running = True
         threading.Thread(target=self._accept_loop, name=f"{tl.host.name}-mftp", daemon=True).start()
-        Log.log("APP", tl.host.name, f"MFTP 服务器启动，端口 {port}，根目录 {self.root}")
+        Log.log("APP", tl.host.name, f"MFTP 服务器启动，端口 {port}，根目录 {os.path.basename(self.root)}")
 
     def stop(self):
         self._running = False
         self.listener.close()
 
     def _accept_loop(self):
-        while self._running:
+        while self._running and not self.tl.stopped.is_set():
             conn = self.listener.accept(timeout=0.2)
             if conn is None:
                 continue
@@ -163,9 +163,16 @@ class MFTPServer:
         except Exception as e:
             Log.log("ERR", self.tl.host.name, f"{who} 会话异常: {e}")
         finally:
-            conn.close(timeout=3)
-            with self._lock:
-                self.active -= 1
+            try:
+                conn.close(timeout=3)
+            except ConnectionError_ as exc:
+                # 服务端工作线程退出后没有调用方继续等待。明确复位，避免悬挂会话。
+                if not self.tl.stopped.is_set():
+                    Log.log("ERR", self.tl.host.name, f"{who} 关闭失败: {exc}")
+                conn.abort()
+            finally:
+                with self._lock:
+                    self.active -= 1
 
     def _resp(self, code, headers=None, body=b""):
         h = {"Server": self.name, "Date": time.strftime("%Y-%m-%d %H:%M:%S")}
@@ -179,10 +186,10 @@ class MFTPServer:
         return os.path.join(self.root, name)
 
     def _handle(self, req: Message) -> Message:
-        parts = req.start.split(" ")
-        if len(parts) != 3 or parts[2] != VERSION:
+        method, sep, rest = req.start.partition(" ")
+        path, delim, version = rest.rpartition(" ")
+        if not sep or not delim or not path or version != VERSION:
             return self._resp(400, body=b"bad request line")
-        method, path, _ = parts
         if method not in METHODS:
             return self._resp(405, {"Allow": ", ".join(METHODS)})
         if method == "ECHO":

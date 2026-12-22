@@ -1,4 +1,6 @@
 {
+ "topology": "H1 -> SW -> H3 (3-host star)",
+ "seed": 11,
  "noises": [
   0.1,
   0.2,
@@ -15,55 +17,442 @@
    1.0,
    1.0,
    1.0,
-   1.0,
-   0.8733333333333333
+   0.98,
+   0.7933333333333333
   ],
   "Rayleigh 1 rx": [
-   0.9866666666666667,
-   0.9333333333333333,
-   0.8266666666666667,
+   0.9666666666666667,
+   0.84,
    0.8,
-   0.6333333333333333,
-   0.5533333333333333,
-   0.4266666666666667
+   0.54,
+   0.41333333333333333,
+   0.26666666666666666,
+   0.19333333333333333
   ],
   "Rayleigh 2 rx MRC": [
    1.0,
+   0.9933333333333333,
    1.0,
-   0.98,
    0.9533333333333334,
-   0.9733333333333334,
-   0.8533333333333334,
-   0.8
+   0.88,
+   0.8466666666666667,
+   0.6933333333333334
   ],
   "Rayleigh 4 rx MRC": [
    1.0,
    1.0,
    1.0,
    1.0,
+   1.0,
    0.9933333333333333,
+   0.98
+  ],
+  "2x2 SVD": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
    0.9933333333333333,
-   0.9866666666666667
+   0.9866666666666667,
+   0.98
   ]
  },
+ "frame_trials": [
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "AWGN Cable",
+   "noise": 0.1
+  },
+  {
+   "frames": 150,
+   "verified": 145,
+   "uplink_bad": 3,
+   "forwarded_to_dst": 147,
+   "downlink_bad": 2,
+   "delivery": 0.9666666666666667,
+   "scheme": "Rayleigh 1 rx",
+   "noise": 0.1
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "Rayleigh 2 rx MRC",
+   "noise": 0.1
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "Rayleigh 4 rx MRC",
+   "noise": 0.1
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "2x2 SVD",
+   "noise": 0.1
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "AWGN Cable",
+   "noise": 0.2
+  },
+  {
+   "frames": 150,
+   "verified": 126,
+   "uplink_bad": 16,
+   "forwarded_to_dst": 134,
+   "downlink_bad": 8,
+   "delivery": 0.84,
+   "scheme": "Rayleigh 1 rx",
+   "noise": 0.2
+  },
+  {
+   "frames": 150,
+   "verified": 149,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 1,
+   "delivery": 0.9933333333333333,
+   "scheme": "Rayleigh 2 rx MRC",
+   "noise": 0.2
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "Rayleigh 4 rx MRC",
+   "noise": 0.2
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "2x2 SVD",
+   "noise": 0.2
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "AWGN Cable",
+   "noise": 0.3
+  },
+  {
+   "frames": 150,
+   "verified": 120,
+   "uplink_bad": 17,
+   "forwarded_to_dst": 133,
+   "downlink_bad": 13,
+   "delivery": 0.8,
+   "scheme": "Rayleigh 1 rx",
+   "noise": 0.3
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "Rayleigh 2 rx MRC",
+   "noise": 0.3
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "Rayleigh 4 rx MRC",
+   "noise": 0.3
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "2x2 SVD",
+   "noise": 0.3
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "AWGN Cable",
+   "noise": 0.4
+  },
+  {
+   "frames": 150,
+   "verified": 81,
+   "uplink_bad": 40,
+   "forwarded_to_dst": 110,
+   "downlink_bad": 29,
+   "delivery": 0.54,
+   "scheme": "Rayleigh 1 rx",
+   "noise": 0.4
+  },
+  {
+   "frames": 150,
+   "verified": 143,
+   "uplink_bad": 4,
+   "forwarded_to_dst": 146,
+   "downlink_bad": 3,
+   "delivery": 0.9533333333333334,
+   "scheme": "Rayleigh 2 rx MRC",
+   "noise": 0.4
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "Rayleigh 4 rx MRC",
+   "noise": 0.4
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "2x2 SVD",
+   "noise": 0.4
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "AWGN Cable",
+   "noise": 0.5
+  },
+  {
+   "frames": 150,
+   "verified": 62,
+   "uplink_bad": 56,
+   "forwarded_to_dst": 94,
+   "downlink_bad": 32,
+   "delivery": 0.41333333333333333,
+   "scheme": "Rayleigh 1 rx",
+   "noise": 0.5
+  },
+  {
+   "frames": 150,
+   "verified": 132,
+   "uplink_bad": 7,
+   "forwarded_to_dst": 143,
+   "downlink_bad": 11,
+   "delivery": 0.88,
+   "scheme": "Rayleigh 2 rx MRC",
+   "noise": 0.5
+  },
+  {
+   "frames": 150,
+   "verified": 150,
+   "uplink_bad": 0,
+   "forwarded_to_dst": 150,
+   "downlink_bad": 0,
+   "delivery": 1.0,
+   "scheme": "Rayleigh 4 rx MRC",
+   "noise": 0.5
+  },
+  {
+   "frames": 150,
+   "verified": 149,
+   "uplink_bad": 1,
+   "forwarded_to_dst": 149,
+   "downlink_bad": 0,
+   "delivery": 0.9933333333333333,
+   "scheme": "2x2 SVD",
+   "noise": 0.5
+  },
+  {
+   "frames": 150,
+   "verified": 147,
+   "uplink_bad": 1,
+   "forwarded_to_dst": 149,
+   "downlink_bad": 2,
+   "delivery": 0.98,
+   "scheme": "AWGN Cable",
+   "noise": 0.6
+  },
+  {
+   "frames": 150,
+   "verified": 40,
+   "uplink_bad": 68,
+   "forwarded_to_dst": 82,
+   "downlink_bad": 42,
+   "delivery": 0.26666666666666666,
+   "scheme": "Rayleigh 1 rx",
+   "noise": 0.6
+  },
+  {
+   "frames": 150,
+   "verified": 127,
+   "uplink_bad": 11,
+   "forwarded_to_dst": 139,
+   "downlink_bad": 12,
+   "delivery": 0.8466666666666667,
+   "scheme": "Rayleigh 2 rx MRC",
+   "noise": 0.6
+  },
+  {
+   "frames": 150,
+   "verified": 149,
+   "uplink_bad": 1,
+   "forwarded_to_dst": 149,
+   "downlink_bad": 0,
+   "delivery": 0.9933333333333333,
+   "scheme": "Rayleigh 4 rx MRC",
+   "noise": 0.6
+  },
+  {
+   "frames": 150,
+   "verified": 148,
+   "uplink_bad": 2,
+   "forwarded_to_dst": 148,
+   "downlink_bad": 0,
+   "delivery": 0.9866666666666667,
+   "scheme": "2x2 SVD",
+   "noise": 0.6
+  },
+  {
+   "frames": 150,
+   "verified": 119,
+   "uplink_bad": 13,
+   "forwarded_to_dst": 137,
+   "downlink_bad": 18,
+   "delivery": 0.7933333333333333,
+   "scheme": "AWGN Cable",
+   "noise": 0.7
+  },
+  {
+   "frames": 150,
+   "verified": 29,
+   "uplink_bad": 82,
+   "forwarded_to_dst": 68,
+   "downlink_bad": 39,
+   "delivery": 0.19333333333333333,
+   "scheme": "Rayleigh 1 rx",
+   "noise": 0.7
+  },
+  {
+   "frames": 150,
+   "verified": 104,
+   "uplink_bad": 28,
+   "forwarded_to_dst": 122,
+   "downlink_bad": 18,
+   "delivery": 0.6933333333333334,
+   "scheme": "Rayleigh 2 rx MRC",
+   "noise": 0.7
+  },
+  {
+   "frames": 150,
+   "verified": 147,
+   "uplink_bad": 3,
+   "forwarded_to_dst": 147,
+   "downlink_bad": 0,
+   "delivery": 0.98,
+   "scheme": "Rayleigh 4 rx MRC",
+   "noise": 0.7
+  },
+  {
+   "frames": 150,
+   "verified": 147,
+   "uplink_bad": 2,
+   "forwarded_to_dst": 148,
+   "downlink_bad": 1,
+   "delivery": 0.98,
+   "scheme": "2x2 SVD",
+   "noise": 0.7
+  }
+ ],
  "transport": {
   "Rayleigh 1 rx": {
    "ok": true,
-   "time": 2.319589853286743,
-   "retx": 85,
-   "segments": 174
+   "bytes": 20000,
+   "time": 11.579940900002839,
+   "noise": 0.4,
+   "retx": 221,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.005616000009467825,
+   "fwd_to_dst": 296
   },
   "Rayleigh 2 rx MRC": {
    "ok": true,
-   "time": 0.30234694480895996,
-   "retx": 5,
-   "segments": 174
+   "bytes": 20000,
+   "time": 2.1673452999966685,
+   "noise": 0.4,
+   "retx": 15,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.006436100011342205,
+   "fwd_to_dst": 180
   },
   "Rayleigh 4 rx MRC": {
    "ok": true,
-   "time": 0.36542582511901855,
+   "bytes": 20000,
+   "time": 2.247931099991547,
+   "noise": 0.4,
    "retx": 0,
-   "segments": 174
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.009172899997793138,
+   "fwd_to_dst": 175
+  },
+  "2x2 SVD": {
+   "ok": true,
+   "bytes": 20000,
+   "time": 1.9882535000069765,
+   "noise": 0.4,
+   "retx": 0,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.009911300003295764,
+   "fwd_to_dst": 175
   }
  }
 }

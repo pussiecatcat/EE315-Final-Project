@@ -1,0 +1,38 @@
+{
+  "description": "排队超时的单次受控对照。只保留第二条连接的原始计数，Counter 中未出现的项目按 0 读取。",
+  "setup": {
+    "seed": 7,
+    "path": "H1-SW-H2",
+    "noise": 0,
+    "initial_rto_ms": 50,
+    "hold_ms": 150,
+    "data_bytes": 600,
+    "method": "H1 向 H2 的端口 9 建立两条连接。在第一条连接调用主机发送函数时阻塞发送线程，第二条连接发送 b'second' * 100。等待约 150 ms 后采样队列，再放行并检查收信内容和发送方 flush。"
+  },
+  "before": {
+    "log": "timer-before.log",
+    "while_queued": {
+      "data_tx": 6,
+      "timeouts": 1,
+      "retx": 6,
+      "retx_超时": 6
+    },
+    "tx_queue_size": 13,
+    "after_verified_receipt": {
+      "data_tx": 6,
+      "timeouts": 2,
+      "retx": 12,
+      "retx_超时": 12,
+      "acked": 6
+    }
+  },
+  "after": {
+    "log": "timer-after.log",
+    "while_queued": {},
+    "tx_queue_size": 7,
+    "after_verified_receipt": {
+      "data_tx": 6,
+      "acked": 6
+    }
+  }
+}

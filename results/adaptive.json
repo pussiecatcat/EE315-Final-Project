@@ -35,16 +35,16 @@
   8.182770713067613,
   6.930185070648615,
   5.6922677512613085,
-  4.460301076401145,
+  4.460301076401144,
   3.2156411880628157,
   1.9816012662056297,
-  0.7431856242226524,
-  -0.5073126097145721,
+  0.7431856242226522,
+  -0.5073126097145723,
   -1.7401129076801358,
   -2.9765190105300663,
   -4.218620119416351,
   -5.458831560534237,
-  -6.695690827466267,
+  -6.695690827466269,
   -7.933355484657427
  ],
  "fsr": {
@@ -197,156 +197,1468 @@
   "QAM16": 9.41335626251522,
   "QAM16+H": 6.930185070648615,
   "QPSK": 3.2156411880628157,
-  "QPSK+H": 0.7431856242226524,
-  "BPSK": 0.7431856242226524,
+  "QPSK+H": 0.7431856242226522,
+  "BPSK": 0.7431856242226522,
   "BPSK+H": -2.9765190105300663
  },
+ "frame_bytes": 141,
  "transfer": [
   {
    "noise": 0.1,
-   "scheme": "\u56fa\u5b9a BPSK",
-   "time": 1.145106315612793,
+   "scheme": "固定 BPSK",
+   "trial": 2,
+   "seed": 8,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.008327399991685525,
+   "time": 1.3857722999964608,
    "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
    "mcs_used": {
     "BPSK": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.3996040000056382,
+   "connect_s": 0.013831700009177439,
+   "data_s": 1.3857722999964608,
+   "source_samples": 3383327,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK": 175
+    },
+    "SW.p0": {
+     "BPSK": 176
+    },
+    "SW.p1": {
+     "BPSK": 175
+    },
+    "H2": {
+     "BPSK": 176
+    }
    }
   },
   {
    "noise": 0.1,
-   "scheme": "\u56fa\u5b9a BPSK+H",
-   "time": 1.8924710750579834,
+   "scheme": "固定 BPSK+H",
+   "trial": 2,
+   "seed": 8,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.009802599990507588,
+   "time": 2.0928093000111403,
    "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
    "mcs_used": {
     "BPSK+H": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 2.110315300000366,
+   "connect_s": 0.01750599998922553,
+   "data_s": 2.0928093000111403,
+   "source_samples": 5740127,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 175
+    },
+    "SW.p0": {
+     "BPSK+H": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 175
+    },
+    "H2": {
+     "BPSK+H": 176
+    }
    }
   },
   {
    "noise": 0.1,
-   "scheme": "\u56fa\u5b9a 16QAM",
-   "time": 0.4346599578857422,
+   "scheme": "固定 16QAM",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.00846369999635499,
+   "time": 1.3218654999946011,
    "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
    "mcs_used": {
     "QAM16": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.332443899998907,
+   "connect_s": 0.010578400004305877,
+   "data_s": 1.3218654999946011,
+   "source_samples": 1026668,
+   "mcs_per_port": {
+    "H1": {
+     "QAM16": 175
+    },
+    "SW.p0": {
+     "QAM16": 176
+    },
+    "SW.p1": {
+     "QAM16": 175
+    },
+    "H2": {
+     "QAM16": 176
+    }
    }
   },
   {
    "noise": 0.1,
-   "scheme": "\u81ea\u9002\u5e94",
-   "time": 0.4216609001159668,
+   "scheme": "自适应",
+   "trial": 2,
+   "seed": 8,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.008981899998616427,
+   "time": 1.2816353999951389,
    "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
    "mcs_used": {
     "BPSK+H": 1,
     "QAM16": 174
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.2961270999949193,
+   "connect_s": 0.014491699999780394,
+   "data_s": 1.2816353999951389,
+   "source_samples": 1031519,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 1,
+     "QAM16": 174
+    },
+    "SW.p0": {
+     "QAM16": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 1,
+     "QAM16": 174
+    },
+    "H2": {
+     "QAM16": 176
+    }
    }
   },
   {
    "noise": 0.3,
-   "scheme": "\u56fa\u5b9a BPSK",
-   "time": 1.1586649417877197,
+   "scheme": "固定 BPSK",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.00638940000499133,
+   "time": 1.2254338999919128,
    "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
    "mcs_used": {
     "BPSK": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.2405657999916002,
+   "connect_s": 0.015131899999687448,
+   "data_s": 1.2254338999919128,
+   "source_samples": 3383468,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK": 175
+    },
+    "SW.p0": {
+     "BPSK": 176
+    },
+    "SW.p1": {
+     "BPSK": 175
+    },
+    "H2": {
+     "BPSK": 176
+    }
    }
   },
   {
    "noise": 0.3,
-   "scheme": "\u56fa\u5b9a BPSK+H",
-   "time": 1.8935611248016357,
+   "scheme": "固定 BPSK+H",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.008634500001790002,
+   "time": 1.955081699998118,
    "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
    "mcs_used": {
     "BPSK+H": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.9715013999957591,
+   "connect_s": 0.016419699997641146,
+   "data_s": 1.955081699998118,
+   "source_samples": 5740268,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 175
+    },
+    "SW.p0": {
+     "BPSK+H": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 175
+    },
+    "H2": {
+     "BPSK+H": 176
+    }
    }
   },
   {
    "noise": 0.3,
-   "scheme": "\u56fa\u5b9a 16QAM",
+   "scheme": "固定 16QAM",
+   "trial": 1,
+   "seed": 7,
+   "segments": 8,
+   "acked": 0,
+   "ack_wait_s": null,
    "time": null,
-   "retx": 200,
+   "retx": 201,
+   "retx_nak": 0,
+   "retx_timeout": 201,
    "mcs_used": {
-    "QAM16": 211
+    "QAM16": 216
+   },
+   "phase": "data",
+   "reason": "send timeout",
+   "elapsed": 26.830484499994782,
+   "connect_s": 1.8238844000006793,
+   "data_s": 25.006600099994102,
+   "source_samples": 1246420,
+   "mcs_per_port": {
+    "H1": {
+     "QAM16": 216
+    },
+    "SW.p0": {
+     "QAM16": 1
+    },
+    "SW.p1": {
+     "QAM16": 15
+    },
+    "H2": {
+     "QAM16": 3
+    }
    }
   },
   {
    "noise": 0.3,
-   "scheme": "\u81ea\u9002\u5e94",
-   "time": 0.6688346862792969,
+   "scheme": "自适应",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.0049417000118410215,
+   "time": 0.9294493999914266,
    "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
    "mcs_used": {
     "BPSK+H": 1,
     "QPSK": 174
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 0.9430613999866182,
+   "connect_s": 0.013611999995191582,
+   "data_s": 0.9294493999914266,
+   "source_samples": 1816428,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 1,
+     "QPSK": 174
+    },
+    "SW.p0": {
+     "QPSK": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 1,
+     "QPSK": 174
+    },
+    "H2": {
+     "QPSK": 176
+    }
    }
   },
   {
    "noise": 0.6,
-   "scheme": "\u56fa\u5b9a BPSK",
-   "time": 1.1936161518096924,
+   "scheme": "固定 BPSK",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.007718699998804368,
+   "time": 1.2620236000075238,
    "retx": 2,
+   "retx_nak": 2,
+   "retx_timeout": 0,
    "mcs_used": {
     "BPSK": 177
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.274788399998215,
+   "connect_s": 0.012764799990691245,
+   "data_s": 1.2620236000075238,
+   "source_samples": 3422228,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK": 177
+    },
+    "SW.p0": {
+     "BPSK": 177
+    },
+    "SW.p1": {
+     "BPSK": 177
+    },
+    "H2": {
+     "BPSK": 178
+    }
    }
   },
   {
    "noise": 0.6,
-   "scheme": "\u56fa\u5b9a BPSK+H",
-   "time": 1.8825609683990479,
+   "scheme": "固定 BPSK+H",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.007754099991871044,
+   "time": 1.9145825000014156,
    "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
    "mcs_used": {
     "BPSK+H": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.9325870000029681,
+   "connect_s": 0.018004500001552515,
+   "data_s": 1.9145825000014156,
+   "source_samples": 5740268,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 175
+    },
+    "SW.p0": {
+     "BPSK+H": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 175
+    },
+    "H2": {
+     "BPSK+H": 176
+    }
    }
   },
   {
    "noise": 0.6,
-   "scheme": "\u56fa\u5b9a 16QAM",
+   "scheme": "固定 16QAM",
+   "trial": 1,
+   "seed": 7,
+   "segments": 0,
+   "acked": 0,
+   "ack_wait_s": null,
    "time": null,
    "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
    "mcs_used": {
-    "QAM16": 33
+    "QAM16": 34
+   },
+   "phase": "connect",
+   "reason": "connect to 0x02:9 failed (timeout)",
+   "elapsed": 10.039370799990138,
+   "connect_s": 10.039370799990138,
+   "data_s": null,
+   "source_samples": 74974,
+   "mcs_per_port": {
+    "H1": {
+     "QAM16": 34
+    },
+    "SW.p0": {},
+    "SW.p1": {},
+    "H2": {}
    }
   },
   {
    "noise": 0.6,
-   "scheme": "\u81ea\u9002\u5e94",
-   "time": 1.896665096282959,
+   "scheme": "自适应",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.008253499996499158,
+   "time": 1.8859975999948801,
    "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
    "mcs_used": {
     "BPSK+H": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.90111109999998,
+   "connect_s": 0.015113500005099922,
+   "data_s": 1.8859975999948801,
+   "source_samples": 5740268,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 175
+    },
+    "SW.p0": {
+     "BPSK+H": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 175
+    },
+    "H2": {
+     "BPSK+H": 176
+    }
    }
   },
   {
    "noise": 0.9,
-   "scheme": "\u56fa\u5b9a BPSK",
+   "scheme": "固定 BPSK",
+   "trial": 1,
+   "seed": 7,
+   "segments": 8,
+   "acked": 0,
+   "ack_wait_s": null,
    "time": null,
    "retx": 202,
+   "retx_nak": 0,
+   "retx_timeout": 202,
    "mcs_used": {
-    "BPSK": 219
+    "BPSK": 211
+   },
+   "phase": "data",
+   "reason": "send timeout",
+   "elapsed": 25.026289300003555,
+   "connect_s": 0.012648000003537163,
+   "data_s": 25.013641300000018,
+   "source_samples": 4084085,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK": 211
+    },
+    "SW.p0": {
+     "BPSK": 1
+    },
+    "SW.p1": {
+     "BPSK": 17
+    },
+    "H2": {
+     "BPSK": 2
+    }
    }
   },
   {
    "noise": 0.9,
-   "scheme": "\u56fa\u5b9a BPSK+H",
-   "time": 2.1525487899780273,
-   "retx": 8,
+   "scheme": "固定 BPSK+H",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.00778070000524167,
+   "time": 2.0524268000008306,
+   "retx": 4,
+   "retx_nak": 2,
+   "retx_timeout": 2,
    "mcs_used": {
-    "BPSK+H": 183
+    "BPSK+H": 179
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 2.0683083000039915,
+   "connect_s": 0.01588150000316091,
+   "data_s": 2.0524268000008306,
+   "source_samples": 5872021,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 179
+    },
+    "SW.p0": {
+     "BPSK+H": 179
+    },
+    "SW.p1": {
+     "BPSK+H": 179
+    },
+    "H2": {
+     "BPSK+H": 180
+    }
    }
   },
   {
    "noise": 0.9,
-   "scheme": "\u56fa\u5b9a 16QAM",
+   "scheme": "固定 16QAM",
+   "trial": 1,
+   "seed": 7,
+   "segments": 0,
+   "acked": 0,
+   "ack_wait_s": null,
    "time": null,
    "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
    "mcs_used": {
-    "QAM16": 33
+    "QAM16": 34
+   },
+   "phase": "connect",
+   "reason": "connect to 0x02:9 failed (timeout)",
+   "elapsed": 10.01958829999785,
+   "connect_s": 10.01958829999785,
+   "data_s": null,
+   "source_samples": 74974,
+   "mcs_per_port": {
+    "H1": {
+     "QAM16": 34
+    },
+    "SW.p0": {},
+    "SW.p1": {},
+    "H2": {}
    }
   },
   {
    "noise": 0.9,
-   "scheme": "\u81ea\u9002\u5e94",
-   "time": 3.1537041664123535,
-   "retx": 17,
+   "scheme": "自适应",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.008101600004010834,
+   "time": 2.093862199995783,
+   "retx": 6,
+   "retx_nak": 5,
+   "retx_timeout": 1,
    "mcs_used": {
-    "BPSK+H": 192
+    "BPSK+H": 181
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 2.1094966999953613,
+   "connect_s": 0.01563449999957811,
+   "data_s": 2.093862199995783,
+   "source_samples": 5937924,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 181
+    },
+    "SW.p0": {
+     "BPSK+H": 181
+    },
+    "SW.p1": {
+     "BPSK+H": 178
+    },
+    "H2": {
+     "BPSK+H": 181
+    }
    }
   }
- ]
+ ],
+ "trials": [
+  {
+   "noise": 0.1,
+   "scheme": "固定 BPSK",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.007099800001014955,
+   "time": 1.4041491999960272,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.4183276999974623,
+   "connect_s": 0.014178500001435168,
+   "data_s": 1.4041491999960272,
+   "source_samples": 3383468,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK": 175
+    },
+    "SW.p0": {
+     "BPSK": 176
+    },
+    "SW.p1": {
+     "BPSK": 175
+    },
+    "H2": {
+     "BPSK": 176
+    }
+   }
+  },
+  {
+   "noise": 0.1,
+   "scheme": "固定 BPSK+H",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.009424900010344572,
+   "time": 2.1113575999916065,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK+H": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 2.128776300000027,
+   "connect_s": 0.017418700008420274,
+   "data_s": 2.1113575999916065,
+   "source_samples": 5740268,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 175
+    },
+    "SW.p0": {
+     "BPSK+H": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 175
+    },
+    "H2": {
+     "BPSK+H": 176
+    }
+   }
+  },
+  {
+   "noise": 0.1,
+   "scheme": "固定 16QAM",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.00846369999635499,
+   "time": 1.3218654999946011,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "QAM16": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.332443899998907,
+   "connect_s": 0.010578400004305877,
+   "data_s": 1.3218654999946011,
+   "source_samples": 1026668,
+   "mcs_per_port": {
+    "H1": {
+     "QAM16": 175
+    },
+    "SW.p0": {
+     "QAM16": 176
+    },
+    "SW.p1": {
+     "QAM16": 175
+    },
+    "H2": {
+     "QAM16": 176
+    }
+   }
+  },
+  {
+   "noise": 0.1,
+   "scheme": "自适应",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.0068426999932853505,
+   "time": 1.287280999997165,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK+H": 1,
+    "QAM16": 174
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.3008295000036014,
+   "connect_s": 0.01354850000643637,
+   "data_s": 1.287280999997165,
+   "source_samples": 1031660,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 1,
+     "QAM16": 174
+    },
+    "SW.p0": {
+     "QAM16": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 1,
+     "QAM16": 174
+    },
+    "H2": {
+     "QAM16": 176
+    }
+   }
+  },
+  {
+   "noise": 0.1,
+   "scheme": "自适应",
+   "trial": 2,
+   "seed": 8,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.008981899998616427,
+   "time": 1.2816353999951389,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK+H": 1,
+    "QAM16": 174
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.2961270999949193,
+   "connect_s": 0.014491699999780394,
+   "data_s": 1.2816353999951389,
+   "source_samples": 1031519,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 1,
+     "QAM16": 174
+    },
+    "SW.p0": {
+     "QAM16": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 1,
+     "QAM16": 174
+    },
+    "H2": {
+     "QAM16": 176
+    }
+   }
+  },
+  {
+   "noise": 0.1,
+   "scheme": "固定 16QAM",
+   "trial": 2,
+   "seed": 8,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.00850519999221433,
+   "time": 1.324143300007563,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "QAM16": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.3351686000096379,
+   "connect_s": 0.0110253000020748,
+   "data_s": 1.324143300007563,
+   "source_samples": 1026527,
+   "mcs_per_port": {
+    "H1": {
+     "QAM16": 175
+    },
+    "SW.p0": {
+     "QAM16": 176
+    },
+    "SW.p1": {
+     "QAM16": 175
+    },
+    "H2": {
+     "QAM16": 176
+    }
+   }
+  },
+  {
+   "noise": 0.1,
+   "scheme": "固定 BPSK+H",
+   "trial": 2,
+   "seed": 8,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.009802599990507588,
+   "time": 2.0928093000111403,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK+H": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 2.110315300000366,
+   "connect_s": 0.01750599998922553,
+   "data_s": 2.0928093000111403,
+   "source_samples": 5740127,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 175
+    },
+    "SW.p0": {
+     "BPSK+H": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 175
+    },
+    "H2": {
+     "BPSK+H": 176
+    }
+   }
+  },
+  {
+   "noise": 0.1,
+   "scheme": "固定 BPSK",
+   "trial": 2,
+   "seed": 8,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.008327399991685525,
+   "time": 1.3857722999964608,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.3996040000056382,
+   "connect_s": 0.013831700009177439,
+   "data_s": 1.3857722999964608,
+   "source_samples": 3383327,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK": 175
+    },
+    "SW.p0": {
+     "BPSK": 176
+    },
+    "SW.p1": {
+     "BPSK": 175
+    },
+    "H2": {
+     "BPSK": 176
+    }
+   }
+  },
+  {
+   "noise": 0.1,
+   "scheme": "固定 BPSK",
+   "trial": 3,
+   "seed": 9,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.00647529998968821,
+   "time": 1.2618889000004856,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.2764033999992535,
+   "connect_s": 0.01451449999876786,
+   "data_s": 1.2618889000004856,
+   "source_samples": 3383232,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK": 175
+    },
+    "SW.p0": {
+     "BPSK": 176
+    },
+    "SW.p1": {
+     "BPSK": 175
+    },
+    "H2": {
+     "BPSK": 176
+    }
+   }
+  },
+  {
+   "noise": 0.1,
+   "scheme": "固定 BPSK+H",
+   "trial": 3,
+   "seed": 9,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.009906300008879043,
+   "time": 1.9952382000046782,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK+H": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 2.0116973999975016,
+   "connect_s": 0.016459199992823415,
+   "data_s": 1.9952382000046782,
+   "source_samples": 5740032,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 175
+    },
+    "SW.p0": {
+     "BPSK+H": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 175
+    },
+    "H2": {
+     "BPSK+H": 176
+    }
+   }
+  },
+  {
+   "noise": 0.1,
+   "scheme": "固定 16QAM",
+   "trial": 3,
+   "seed": 9,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.007009599998127669,
+   "time": 1.2100440000067465,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "QAM16": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.2206073000124888,
+   "connect_s": 0.010563300005742349,
+   "data_s": 1.2100440000067465,
+   "source_samples": 1026432,
+   "mcs_per_port": {
+    "H1": {
+     "QAM16": 175
+    },
+    "SW.p0": {
+     "QAM16": 176
+    },
+    "SW.p1": {
+     "QAM16": 175
+    },
+    "H2": {
+     "QAM16": 176
+    }
+   }
+  },
+  {
+   "noise": 0.1,
+   "scheme": "自适应",
+   "trial": 3,
+   "seed": 9,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.0102995000052033,
+   "time": 1.2497330000041984,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK+H": 1,
+    "QAM16": 174
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.2629526999953669,
+   "connect_s": 0.013219699991168454,
+   "data_s": 1.2497330000041984,
+   "source_samples": 1031424,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 1,
+     "QAM16": 174
+    },
+    "SW.p0": {
+     "QAM16": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 1,
+     "QAM16": 174
+    },
+    "H2": {
+     "QAM16": 176
+    }
+   }
+  },
+  {
+   "noise": 0.3,
+   "scheme": "固定 BPSK",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.00638940000499133,
+   "time": 1.2254338999919128,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.2405657999916002,
+   "connect_s": 0.015131899999687448,
+   "data_s": 1.2254338999919128,
+   "source_samples": 3383468,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK": 175
+    },
+    "SW.p0": {
+     "BPSK": 176
+    },
+    "SW.p1": {
+     "BPSK": 175
+    },
+    "H2": {
+     "BPSK": 176
+    }
+   }
+  },
+  {
+   "noise": 0.3,
+   "scheme": "固定 BPSK+H",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.008634500001790002,
+   "time": 1.955081699998118,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK+H": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.9715013999957591,
+   "connect_s": 0.016419699997641146,
+   "data_s": 1.955081699998118,
+   "source_samples": 5740268,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 175
+    },
+    "SW.p0": {
+     "BPSK+H": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 175
+    },
+    "H2": {
+     "BPSK+H": 176
+    }
+   }
+  },
+  {
+   "noise": 0.3,
+   "scheme": "固定 16QAM",
+   "trial": 1,
+   "seed": 7,
+   "segments": 8,
+   "acked": 0,
+   "ack_wait_s": null,
+   "time": null,
+   "retx": 201,
+   "retx_nak": 0,
+   "retx_timeout": 201,
+   "mcs_used": {
+    "QAM16": 216
+   },
+   "phase": "data",
+   "reason": "send timeout",
+   "elapsed": 26.830484499994782,
+   "connect_s": 1.8238844000006793,
+   "data_s": 25.006600099994102,
+   "source_samples": 1246420,
+   "mcs_per_port": {
+    "H1": {
+     "QAM16": 216
+    },
+    "SW.p0": {
+     "QAM16": 1
+    },
+    "SW.p1": {
+     "QAM16": 15
+    },
+    "H2": {
+     "QAM16": 3
+    }
+   }
+  },
+  {
+   "noise": 0.3,
+   "scheme": "自适应",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.0049417000118410215,
+   "time": 0.9294493999914266,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK+H": 1,
+    "QPSK": 174
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 0.9430613999866182,
+   "connect_s": 0.013611999995191582,
+   "data_s": 0.9294493999914266,
+   "source_samples": 1816428,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 1,
+     "QPSK": 174
+    },
+    "SW.p0": {
+     "QPSK": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 1,
+     "QPSK": 174
+    },
+    "H2": {
+     "QPSK": 176
+    }
+   }
+  },
+  {
+   "noise": 0.6,
+   "scheme": "固定 BPSK",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.007718699998804368,
+   "time": 1.2620236000075238,
+   "retx": 2,
+   "retx_nak": 2,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK": 177
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.274788399998215,
+   "connect_s": 0.012764799990691245,
+   "data_s": 1.2620236000075238,
+   "source_samples": 3422228,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK": 177
+    },
+    "SW.p0": {
+     "BPSK": 177
+    },
+    "SW.p1": {
+     "BPSK": 177
+    },
+    "H2": {
+     "BPSK": 178
+    }
+   }
+  },
+  {
+   "noise": 0.6,
+   "scheme": "固定 BPSK+H",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.007754099991871044,
+   "time": 1.9145825000014156,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK+H": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.9325870000029681,
+   "connect_s": 0.018004500001552515,
+   "data_s": 1.9145825000014156,
+   "source_samples": 5740268,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 175
+    },
+    "SW.p0": {
+     "BPSK+H": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 175
+    },
+    "H2": {
+     "BPSK+H": 176
+    }
+   }
+  },
+  {
+   "noise": 0.6,
+   "scheme": "固定 16QAM",
+   "trial": 1,
+   "seed": 7,
+   "segments": 0,
+   "acked": 0,
+   "ack_wait_s": null,
+   "time": null,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "QAM16": 34
+   },
+   "phase": "connect",
+   "reason": "connect to 0x02:9 failed (timeout)",
+   "elapsed": 10.039370799990138,
+   "connect_s": 10.039370799990138,
+   "data_s": null,
+   "source_samples": 74974,
+   "mcs_per_port": {
+    "H1": {
+     "QAM16": 34
+    },
+    "SW.p0": {},
+    "SW.p1": {},
+    "H2": {}
+   }
+  },
+  {
+   "noise": 0.6,
+   "scheme": "自适应",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.008253499996499158,
+   "time": 1.8859975999948801,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "BPSK+H": 175
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 1.90111109999998,
+   "connect_s": 0.015113500005099922,
+   "data_s": 1.8859975999948801,
+   "source_samples": 5740268,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 175
+    },
+    "SW.p0": {
+     "BPSK+H": 176
+    },
+    "SW.p1": {
+     "BPSK+H": 175
+    },
+    "H2": {
+     "BPSK+H": 176
+    }
+   }
+  },
+  {
+   "noise": 0.9,
+   "scheme": "固定 BPSK",
+   "trial": 1,
+   "seed": 7,
+   "segments": 8,
+   "acked": 0,
+   "ack_wait_s": null,
+   "time": null,
+   "retx": 202,
+   "retx_nak": 0,
+   "retx_timeout": 202,
+   "mcs_used": {
+    "BPSK": 211
+   },
+   "phase": "data",
+   "reason": "send timeout",
+   "elapsed": 25.026289300003555,
+   "connect_s": 0.012648000003537163,
+   "data_s": 25.013641300000018,
+   "source_samples": 4084085,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK": 211
+    },
+    "SW.p0": {
+     "BPSK": 1
+    },
+    "SW.p1": {
+     "BPSK": 17
+    },
+    "H2": {
+     "BPSK": 2
+    }
+   }
+  },
+  {
+   "noise": 0.9,
+   "scheme": "固定 BPSK+H",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.00778070000524167,
+   "time": 2.0524268000008306,
+   "retx": 4,
+   "retx_nak": 2,
+   "retx_timeout": 2,
+   "mcs_used": {
+    "BPSK+H": 179
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 2.0683083000039915,
+   "connect_s": 0.01588150000316091,
+   "data_s": 2.0524268000008306,
+   "source_samples": 5872021,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 179
+    },
+    "SW.p0": {
+     "BPSK+H": 179
+    },
+    "SW.p1": {
+     "BPSK+H": 179
+    },
+    "H2": {
+     "BPSK+H": 180
+    }
+   }
+  },
+  {
+   "noise": 0.9,
+   "scheme": "固定 16QAM",
+   "trial": 1,
+   "seed": 7,
+   "segments": 0,
+   "acked": 0,
+   "ack_wait_s": null,
+   "time": null,
+   "retx": 0,
+   "retx_nak": 0,
+   "retx_timeout": 0,
+   "mcs_used": {
+    "QAM16": 34
+   },
+   "phase": "connect",
+   "reason": "connect to 0x02:9 failed (timeout)",
+   "elapsed": 10.01958829999785,
+   "connect_s": 10.01958829999785,
+   "data_s": null,
+   "source_samples": 74974,
+   "mcs_per_port": {
+    "H1": {
+     "QAM16": 34
+    },
+    "SW.p0": {},
+    "SW.p1": {},
+    "H2": {}
+   }
+  },
+  {
+   "noise": 0.9,
+   "scheme": "自适应",
+   "trial": 1,
+   "seed": 7,
+   "segments": 174,
+   "acked": 174,
+   "ack_wait_s": 0.008101600004010834,
+   "time": 2.093862199995783,
+   "retx": 6,
+   "retx_nak": 5,
+   "retx_timeout": 1,
+   "mcs_used": {
+    "BPSK+H": 181
+   },
+   "phase": "complete",
+   "reason": null,
+   "elapsed": 2.1094966999953613,
+   "connect_s": 0.01563449999957811,
+   "data_s": 2.093862199995783,
+   "source_samples": 5937924,
+   "mcs_per_port": {
+    "H1": {
+     "BPSK+H": 181
+    },
+    "SW.p0": {
+     "BPSK+H": 181
+    },
+    "SW.p1": {
+     "BPSK+H": 178
+    },
+    "H2": {
+     "BPSK+H": 181
+    }
+   }
+  }
+ ],
+ "pairs": [
+  {
+   "trial": 1,
+   "speedup": 1.090786860055512,
+   "sample_saving": 0.6950879984678442
+  },
+  {
+   "trial": 2,
+   "speedup": 1.0812531395447698,
+   "sample_saving": 0.6951169662288037
+  },
+  {
+   "trial": 3,
+   "speedup": 1.0097267976409732,
+   "sample_saving": 0.6951364848760002
+  }
+ ],
+ "connect_timeout": 10,
+ "data_timeout": 25,
+ "median_speedup": 1.0812531395447698,
+ "median_sample_saving": 0.6951169662288037
 }

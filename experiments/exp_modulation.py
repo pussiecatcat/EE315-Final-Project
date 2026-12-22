@@ -2,9 +2,11 @@
 实验 1：多种调制方式（ASK/FSK/BPSK/QPSK/16QAM）性能对比
   (a) 波形：同一段比特在 5 种调制下的发送/接收波形
   (b) BER vs Eb/N0：仿真（真实经过 Cable）与理论曲线
-  (c) BER vs Cable noise_level：相同发射功率下的抗噪能力
+  (c) BER vs noise_level：固定幅度参数 A=1（OOK 的平均功率较低）
   (d) QPSK / 16QAM 星座图
 """
+import json
+
 from common import *  # noqa
 
 from cable import Cable
@@ -76,7 +78,7 @@ def fig_ber(rng):
         res[mod] = sims
         x = np.linspace(0, 14, 200)
         ax[0].semilogy(x, theory(mod, 10 ** (x / 10)), color=c, lw=1)
-        ax[0].semilogy(ebn0_db, np.maximum(sims, 1e-7), "o", color=c, ms=4, label=LABEL[mod])
+        ax[0].semilogy(ebn0_db, np.where(np.array(sims) > 0, sims, np.nan), "o", color=c, ms=4, label=LABEL[mod])
         print(f"  {mod:6s} BER@EbN0=" + " ".join(f"{e:.0f}:{b:.1e}" for e, b in zip(ebn0_db, sims)))
     ax[0].set_ylim(1e-5, 0.6)
     ax[0].set_xlabel("Eb/N0 (dB)")
@@ -84,17 +86,22 @@ def fig_ber(rng):
     ax[0].set_title("BER vs Eb/N0\n(markers: simulated through Cable, lines: theory)")
     ax[0].legend()
 
-    # BER vs noise_level（相同峰值幅度 A=1、相同 sps=16）
+    # BER vs noise_level（相同幅度参数 A=1、相同 sps=16）
     noise = np.array([0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.6, 2.0])
+    fixed = {}
     for c, mod in zip(COLORS, MODS):
         b = [sim_ber(mod, s, 16, rng, max_bits=120_000, min_err=150) for s in noise]
-        ax[1].semilogy(noise, np.maximum(b, 1e-6), "o-", color=c, ms=4, label=LABEL[mod])
+        fixed[mod] = b
+        ax[1].semilogy(noise, np.where(np.array(b) > 0, b, np.nan), "o-", color=c, ms=4, label=LABEL[mod])
     ax[1].set_xlabel("Cable noise_level (σ per sample)")
     ax[1].set_ylabel("Bit error rate")
     ax[1].set_title("BER vs Cable noise_level\n(same amplitude A=1, 16 samples/symbol)")
     ax[1].set_ylim(1e-6, 0.6)
     ax[1].legend()
     save(fig, "l3_modulation_ber.png")
+    with open(os.path.join(DATA_DIR, "modulation.json"), "w", encoding="utf-8") as f:
+        json.dump({"seed": SEED, "ebn0_db": ebn0_db.tolist(), "ber": res,
+                   "noise": noise.tolist(), "ber_noise": fixed}, f, indent=1, allow_nan=False)
     return res
 
 
@@ -115,7 +122,7 @@ def fig_constellation():
 
 
 if __name__ == "__main__":
-    rng = np.random.default_rng(2024)
+    rng = np.random.default_rng(SEED)
     fig_waveforms()
     fig_constellation()
     fig_ber(rng)

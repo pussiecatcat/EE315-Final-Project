@@ -61,7 +61,7 @@ def level1(rng):
     g = math.exp(-0.1)
     for noise in [0.0, 0.3, 0.6, 0.7, 0.8, 0.9, 1.0]:
         p = PhyLayer(PhyConfig(), rng=rng)
-        ok = crc = lost = err = tot = 0
+        ok = crc = lost = err = tot = undetected = 0
         snrs = []
         for _ in range(200):
             pl = bytes(rng.integers(0, 256, 128, dtype=np.uint8))
@@ -72,17 +72,21 @@ def level1(rng):
             if r.data is None:
                 lost += 1
                 continue
-            err += int(np.sum(bytes_to_bits(r.data) != bytes_to_bits(raw)))
-            tot += len(raw) * 8
+            if len(r.data) == len(raw):
+                err += int(np.sum(bytes_to_bits(r.data) != bytes_to_bits(raw)))
+                tot += len(raw) * 8
             if Frame.from_bytes(r.data) is None:
                 crc += 1
+            elif r.data != raw:
+                undetected += 1
             else:
                 ok += 1
         nbits = (9 + 128 + 4) * 8
         pb = Q(math.sqrt(g * g * 16 / 2 / noise ** 2)) if noise > 0 else 0.0
         rows.append({"noise": noise, "snr_db": float(np.mean(snrs)) if noise > 0 else None, "ber": err / max(tot, 1),
-                     "ber_theory": float(pb), "crc_detected": crc, "phy_lost": lost, "success": ok / 200,
-                     "success_theory": float((1 - pb) ** nbits), "frame_bits": nbits})
+                     "ber_theory": float(pb), "crc_detected": crc, "undetected": undetected, "phy_lost": lost, "success": ok / 200,
+                     "success_theory": float((1 - pb) ** nbits), "frame_bits": nbits,
+                     "bits_compared": tot, "bit_errors": err, "frames": 200})
         print(f"  L1 noise={noise}: BER={err / max(tot, 1):.2e} (理论 {float(pb):.2e}) CRC检出={crc} 成功率={ok / 200:.3f}")
     res["noise_table"] = rows
     return res
@@ -94,8 +98,9 @@ def level2():
     H, sw = net.hosts, net.switches["SW"]
 
     def rec(name, action):
+        net.drain_star()
         st = dict(sw.stats)
-        got = {k: len(drain(h, 0.3)) for k, h in H.items()}
+        got = {k: len(drain(h, 0)) for k, h in H.items()}
         res.append({"scene": name, "action": action, "received": got, "sw_stats": st, "table": sw.table_str()})
 
     H["H1"].send(3, "Hi H3")
@@ -155,10 +160,11 @@ def level2():
 
 def mftp():
     root = tempfile.mkdtemp()
-    with open(os.path.join(root, "readme.txt"), "w") as f:
+    with open(os.path.join(root, "readme.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("Welcome to the MFTP server running on our own network stack!\n")
     with open(os.path.join(root, "photo.bin"), "wb") as f:
-        f.write(np.random.default_rng(1).integers(0, 256, 5000, dtype=np.uint8).tobytes())
+        photo = np.random.default_rng(1).bytes(5000)
+        f.write(photo)
     net = build_star(4, noise_level=0.5).start()
     MFTPServer(TransportLayer(net.hosts["H4"]), root)
     cli = MFTPClient(TransportLayer(net.hosts["H1"]), 4)
@@ -167,9 +173,11 @@ def mftp():
     def do(label, fn):
         r = fn()
         seq.append({"request": label, "code": r.code, "reason": r.reason, "body_len": len(r.body)})
+        return r
 
     do("LIST /", lambda: cli.request("LIST"))
-    do("GET /photo.bin", lambda: cli.get("photo.bin"))
+    image = do("GET /photo.bin", lambda: cli.get("photo.bin"))
+    assert image.ok and image.body == photo
     report = ("EE315 final project report draft\n" * 60).encode()
     do(f"PUT /report.txt（{len(report)} B）", lambda: cli.put("report.txt", report))
     do("HEAD /report.txt", lambda: cli.head("report.txt"))
@@ -177,6 +185,9 @@ def mftp():
     do("GET /nofile.txt", lambda: cli.get("nofile.txt"))
     do("GET /../etc/passwd", lambda: cli.get("../etc/passwd"))
     do("FOO /", lambda: cli.request("FOO", "/"))
+    echo = do("ECHO /", lambda: cli.echo(b"ping"))
+    assert echo.body == b"ping"
+    assert [r["code"] for r in seq] == [200, 200, 201, 200, 204, 404, 400, 405, 200]
     cli.close()
     net.stop()
     shutil.rmtree(root)
@@ -186,10 +197,10 @@ def mftp():
 
 
 def main():
-    np.random.seed(SEED)
+    seed_simulation(SEED)
     rng = np.random.default_rng(SEED)
     out = {"seed": SEED, "level1": level1(rng), "level2": level2(), "mftp": mftp()}
-    with open(os.path.join(DATA_DIR, "functional.json"), "w") as f:
+    with open(os.path.join(DATA_DIR, "functional.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
     print("  saved results/functional.json")
 

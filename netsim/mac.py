@@ -90,8 +90,8 @@ def fragment(data: bytes, dst: int, src: int, proto: int, msg_id: int, mtu: int 
 class Reassembler:
     """
     按 (src, proto, msg_id) 收集分片，收齐后拼接并校验整条消息的 CRC-32；
-    超时未收齐的残片被丢弃。同一键上出现分片数不同或重复的分片序号时，
-    说明是 MSGID 回绕后的新消息，丢弃旧残片重新开始。
+    超时未收齐的残片被丢弃。忽略完全相同的重复片，若同一键上的分片数不同
+    或同序号片的载荷不同，则丢弃旧残片重新开始。
     """
 
     def __init__(self, timeout: float = 5.0):
@@ -113,6 +113,8 @@ class Reassembler:
                 del self._buf[k]
                 self.expired += 1
             ent = self._buf.get(key)
+            if ent is not None and ent["cnt"] == f.frag_cnt and ent["parts"].get(f.frag_idx) == f.payload:
+                return None
             if ent is not None and (ent["cnt"] != f.frag_cnt or f.frag_idx in ent["parts"]):
                 self.reset += 1
                 ent = None

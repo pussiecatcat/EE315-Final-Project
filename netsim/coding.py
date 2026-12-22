@@ -45,7 +45,7 @@ def crc8(data: bytes, poly: int = 0x07) -> int:
 # ---------------------------------------------------------------------------
 # Hamming(7,4)
 #   码字排列: [p1 p2 d1 p3 d2 d3 d4]（经典位置编号 1..7）
-#   伴随式 s = H·r 的二进制值直接指出出错位置
+#   单比特出错时，伴随式 s = H·r 的二进制值指出出错位置
 # ---------------------------------------------------------------------------
 # 生成矩阵 G (4x7)：codeword = data @ G (mod 2)
 _G = np.array([
@@ -75,16 +75,37 @@ def hamming74_encode(bits: np.ndarray) -> np.ndarray:
 
 def hamming74_decode(bits: np.ndarray):
     """
-    返回 (信息位, 纠正的比特数)
+    返回 (信息位, 译码翻转次数)。非零伴随式可能来自多位错误，无法单凭翻转确认纠错成功。
     """
     bits = np.asarray(bits, dtype=np.uint8)
     n = bits.size // 7
     r = bits[: n * 7].reshape(n, 7).copy()
     syn = (r @ _H.T) % 2                         # (n,3)
-    pos = syn[:, 0] + 2 * syn[:, 1] + 4 * syn[:, 2]  # 1..7 为错误位置，0 表示无错
+    pos = syn[:, 0] + 2 * syn[:, 1] + 4 * syn[:, 2]  # 1..7 为翻转位置，0 表示未检出
     err_rows = np.nonzero(pos)[0]
     r[err_rows, pos[err_rows] - 1] ^= 1
     return r[:, _DATA_POS].reshape(-1).astype(np.uint8), int(err_rows.size)
+
+
+def hamming74_metrics(info, received, decoded):
+    """仿真时用原文标记同一批信息位，区分纠正的原有错误和新引入的错误。"""
+    info = np.asarray(info, dtype=np.uint8).ravel()
+    received = np.asarray(received, dtype=np.uint8).ravel()
+    decoded = np.asarray(decoded, dtype=np.uint8).ravel()
+    if not info.size or info.size % 4 or 7 * info.size != 4 * received.size or decoded.size != info.size:
+        raise ValueError("需要相同数量的完整 Hamming(7,4) 码字与对应信息位")
+    before = received.reshape(-1, 7)[:, _DATA_POS].ravel() != info
+    after = decoded != info
+    errors = int(before.sum())
+    fixed = int(np.count_nonzero(before & ~after))
+    introduced = int(np.count_nonzero(~before & after))
+    remaining = int(after.sum())
+    assert errors - fixed + introduced == remaining
+    return {"info_bits": int(info.size), "coded_bits": int(received.size),
+            "info_err_before": errors, "corrected_info": fixed, "introduced_info": introduced,
+            "res_err": remaining, "ber_before": errors / info.size, "ber_decoded": remaining / info.size,
+            "correct_rate": fixed / errors if errors else None,
+            "net_reduction": 1 - remaining / errors if errors else None}
 
 
 def hamming_encoded_len(n_info_bits: int) -> int:
